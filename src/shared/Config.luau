@@ -57,12 +57,6 @@ Config.Economy = {
 	MaxTradeTokens = 9000000000000000,
 }
 
-Config.Event = {
-	VaultInterval = 1800,
-	VaultDuration = 300,
-	DailyQuestDays = 7,
-}
-
 Config.Aura = {
 	DefaultAura = "GentleBreeze",
 }
