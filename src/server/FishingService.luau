@@ -14,6 +14,7 @@ local PlotService = require(script.Parent:WaitForChild("PlotService"))
 
 local FishingService = {}
 local lastCast: {[Player]: number} = {}
+local chargeStarted: {[Player]: number} = {}
 local rng = Random.new()
 
 local function getEquippedBonuses(data: {[string]: any})
@@ -62,12 +63,37 @@ local function sendFailure(player: Player, reason: string)
 	})
 end
 
-local function handleCast(player: Player, requestedCharge: any)
+local function handleCast(player: Player, action: any)
 	local now = os.clock()
+	if action == "Start" then
+		if now - (lastCast[player] or 0) < Config.Fishing.CastCooldown then
+			sendFailure(player, "Tunggu sebentar sebelum melempar lagi.")
+			return
+		end
+		if not DataService.Get(player) then
+			sendFailure(player, "Data pemain belum siap.")
+			return
+		end
+		chargeStarted[player] = now
+		return
+	end
+
+	if action ~= "Release" then
+		sendFailure(player, "Perintah lempar tidak valid.")
+		return
+	end
+
+	local startedAt = chargeStarted[player]
+	chargeStarted[player] = nil
+	if not startedAt then
+		sendFailure(player, "Mulai isi power sebelum melempar.")
+		return
+	end
 	if now - (lastCast[player] or 0) < Config.Fishing.CastCooldown then
 		sendFailure(player, "Tunggu sebentar sebelum melempar lagi.")
 		return
 	end
+	lastCast[player] = now
 
 	local data = DataService.Get(player)
 	if not data then
@@ -75,13 +101,7 @@ local function handleCast(player: Player, requestedCharge: any)
 		return
 	end
 
-	if type(requestedCharge) ~= "number" or requestedCharge ~= requestedCharge then
-		sendFailure(player, "Input lempar tidak valid.")
-		return
-	end
-
-	lastCast[player] = now
-	local charge = math.clamp(requestedCharge, 0, 1)
+	local charge = math.clamp((now - startedAt) / Config.Throw.MaxChargeSeconds, 0, 1)
 	local chargeMultiplier = GameData.Throw.MinChargeMultiplier
 		+ (GameData.Throw.MaxChargeMultiplier - GameData.Throw.MinChargeMultiplier) * charge
 
@@ -111,7 +131,7 @@ local function handleCast(player: Player, requestedCharge: any)
 	local variant = RarityConfig.RollVariant(luck, rng)
 	local valueMultiplier = RarityConfig.GetValueMultiplier(variant)
 	local valuePerSecond = math.floor(animal.ValuePerSecond * valueMultiplier)
-	local placedOnPlot = PlotService.AddAnimal(player, animal.Id)
+	local placedOnPlot = PlotService.AddAnimal(player, animal.Id, variant, valuePerSecond)
 
 	local storedInBackpack = false
 	if not placedOnPlot then
@@ -171,6 +191,7 @@ function FishingService.Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		lastCast[player] = nil
+		chargeStarted[player] = nil
 	end)
 end
 
