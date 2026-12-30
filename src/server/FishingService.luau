@@ -17,7 +17,7 @@ local FishingService = {}
 local lastCast: {[Player]: number} = {}
 local chargeStarted: {[Player]: number} = {}
 local rng = Random.new()
-local sendCollectionData
+local sendCollectionData: (player: Player) -> ()
 
 local function getEquippedBonuses(data: {[string]: any})
 	local rod = GameData.GetRod(data.Rod) or GameData.GetRod(Config.Player.StartingRod)
