@@ -58,9 +58,6 @@ local REMOTE_NAMES = {
 
 	-- Events
 	"RequestDailyReward",
-	"RequestSkipQuest",
-	"RequestVault",
-	"VaultUpdate",
 }
 
 local function getFolder(): Folder
