@@ -27,6 +27,8 @@ local REMOTE_NAMES = {
 	"RequestEquipRod",
 	"RequestBuyBait",
 	"RequestEquipBait",
+	"RequestRodBaitData",
+	"RodBaitUpdate",
 
 	-- Aura
 	"RequestEquipAura",
@@ -66,7 +68,6 @@ local function getFolder(): Folder
 	if folder and folder:IsA("Folder") then
 		return folder
 	end
-
 	local newFolder = Instance.new("Folder")
 	newFolder.Name = "GameRemotes"
 	newFolder.Parent = ReplicatedStorage
@@ -75,21 +76,18 @@ end
 
 function Remotes.Initialize(): Folder
 	local folder = getFolder()
-
 	for _, remoteName in ipairs(REMOTE_NAMES) do
 		local existing = folder:FindFirstChild(remoteName)
 		if existing and not existing:IsA("RemoteEvent") then
 			existing:Destroy()
 			existing = nil
 		end
-
 		if not existing then
 			local remote = Instance.new("RemoteEvent")
 			remote.Name = remoteName
 			remote.Parent = folder
 		end
 	end
-
 	return folder
 end
 
@@ -102,9 +100,7 @@ end
 
 function Remotes.GetAll(): {[string]: RemoteEvent}
 	local result: {[string]: RemoteEvent} = {}
-	for _, remoteName in ipairs(REMOTE_NAMES) do
-		result[remoteName] = Remotes.Get(remoteName)
-	end
+	for _, remoteName in ipairs(REMOTE_NAMES) do result[remoteName] = Remotes.Get(remoteName) end
 	return result
 end
 
