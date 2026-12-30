@@ -65,8 +65,27 @@ local function allocate(player: Player)
     for _, child in ipairs(getRoot():GetChildren()) do
         if child:IsA("Model") then index += 1 end
     end
-    plots[player] = createPlot(player, index)
+    local plot = createPlot(player, index)
+    plots[player] = plot
+
+    local data = DataService.Get(player)
+    if data and type(data.Collection) == "table" then
+        for _, animalId in ipairs(data.Collection) do
+            if #plot.AnimalSlots:GetChildren() >= data.PlotSlots then break end
+            if type(animalId) == "string" then
+                local slot = Instance.new("StringValue")
+                slot.Name = "Animal_" .. tostring(#plot.AnimalSlots:GetChildren() + 1)
+                slot.Value = animalId
+                slot.Parent = plot.AnimalSlots
+            end
+        end
+    end
+
     player:SetAttribute("PlotAssigned", true)
+    Remotes.Get("PlotUpdate"):FireClient(player, {
+        Used = #plot.AnimalSlots:GetChildren(),
+        Capacity = data and data.PlotSlots or Config.Player.StartingPlotSlots,
+    })
 end
 
 function PlotService.GetPlot(player: Player): Model?
@@ -85,12 +104,20 @@ function PlotService.AddAnimal(player: Player, animalId: string): boolean
     local data = DataService.Get(player)
     local plot = plots[player]
     if not data or not plot or PlotService.GetFreeSlots(player) <= 0 then return false end
+    local added = DataService.Update(player, function(current)
+        table.insert(current.Collection, animalId)
+    end)
+    if not added then return false end
+
     local slot = Instance.new("StringValue")
     slot.Name = "Animal_" .. tostring(#plot.AnimalSlots:GetChildren() + 1)
     slot.Value = animalId
     slot.Parent = plot.AnimalSlots
-    table.insert(data.Collection, animalId)
-    Remotes.Get("PlotUpdate"):FireClient(player, { Used = #plot.AnimalSlots:GetChildren(), Capacity = data.PlotSlots })
+
+    Remotes.Get("PlotUpdate"):FireClient(player, {
+        Used = #plot.AnimalSlots:GetChildren(),
+        Capacity = data.PlotSlots,
+    })
     return true
 end
 
