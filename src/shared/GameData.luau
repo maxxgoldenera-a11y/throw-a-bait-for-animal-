@@ -210,18 +210,18 @@ GameData.Training = {
 }
 
 GameData.Auras = {
-	{ Id = "GentleBreeze", Name = "Gentle Breeze", Rarity = "Common", Color = Color3.fromRGB(190, 235, 255), Luck = 0.02, ReelSpeed = 0.02, XPBonus = 0.02, CashBonus = 0.02, Particle = "Wind" },
-	{ Id = "WaterDroplet", Name = "Water Droplet", Rarity = "Common", Color = Color3.fromRGB(80, 190, 255), Luck = 0.03, ReelSpeed = 0.03, XPBonus = 0.02, CashBonus = 0.02, Particle = "Water" },
-	{ Id = "GreenSprout", Name = "Green Sprout", Rarity = "Uncommon", Color = Color3.fromRGB(80, 220, 115), Luck = 0.05, ReelSpeed = 0.03, XPBonus = 0.08, CashBonus = 0.04, Particle = "Leaves" },
-	{ Id = "SoftSparkle", Name = "Soft Sparkle", Rarity = "Uncommon", Color = Color3.fromRGB(255, 235, 150), Luck = 0.06, ReelSpeed = 0.05, XPBonus = 0.05, CashBonus = 0.06, Particle = "Sparkles" },
-	{ Id = "FrostMist", Name = "Frost Mist", Rarity = "Rare", Color = Color3.fromRGB(125, 220, 255), Luck = 0.1, ReelSpeed = 0.08, XPBonus = 0.08, CashBonus = 0.08, Particle = "Snow" },
-	{ Id = "GoldenGlow", Name = "Golden Glow", Rarity = "Rare", Color = Color3.fromRGB(255, 200, 65), Luck = 0.12, ReelSpeed = 0.06, XPBonus = 0.1, CashBonus = 0.12, Particle = "Glow" },
-	{ Id = "InfernoFlame", Name = "Inferno Flame", Rarity = "Epic", Color = Color3.fromRGB(255, 90, 35), Luck = 0.18, ReelSpeed = 0.12, XPBonus = 0.12, CashBonus = 0.15, Particle = "Fire" },
-	{ Id = "VoltStorm", Name = "Volt Storm", Rarity = "Epic", Color = Color3.fromRGB(90, 150, 255), Luck = 0.2, ReelSpeed = 0.18, XPBonus = 0.12, CashBonus = 0.12, Particle = "Electric" },
-	{ Id = "EmeraldAbyss", Name = "Emerald Abyss", Rarity = "Legendary", Color = Color3.fromRGB(25, 230, 135), Luck = 0.3, ReelSpeed = 0.18, XPBonus = 0.2, CashBonus = 0.2, Particle = "Emerald" },
-	{ Id = "PhantomVoid", Name = "Phantom Void", Rarity = "Legendary", Color = Color3.fromRGB(145, 80, 230), Luck = 0.35, ReelSpeed = 0.22, XPBonus = 0.18, CashBonus = 0.22, Particle = "Void" },
-	{ Id = "SolarEclipse", Name = "Solar Eclipse", Rarity = "Mythic", Color = Color3.fromRGB(255, 115, 45), Luck = 0.5, ReelSpeed = 0.3, XPBonus = 0.3, CashBonus = 0.3, Particle = "Solar" },
-	{ Id = "CelestialAura", Name = "Celestial Aura", Rarity = "Secret", Color = Color3.fromRGB(100, 245, 240), Luck = 0.75, ReelSpeed = 0.4, XPBonus = 0.4, CashBonus = 0.5, Particle = "Celestial" },
+	{ Id = "GentleBreeze", Name = "Gentle Breeze", Rarity = "Common", Color = Color3.fromRGB(190, 235, 255), Luck = 0.02, ReelSpeed = 0.02, XPBonus = 0.02, CashBonus = 0.02, Particle = "Wind", Price = 0 },
+	{ Id = "WaterDroplet", Name = "Water Droplet", Rarity = "Common", Color = Color3.fromRGB(80, 190, 255), Luck = 0.03, ReelSpeed = 0.03, XPBonus = 0.02, CashBonus = 0.02, Particle = "Water", Price = 2500 },
+	{ Id = "GreenSprout", Name = "Green Sprout", Rarity = "Uncommon", Color = Color3.fromRGB(80, 220, 115), Luck = 0.05, ReelSpeed = 0.03, XPBonus = 0.08, CashBonus = 0.04, Particle = "Leaves", Price = 8000 },
+	{ Id = "SoftSparkle", Name = "Soft Sparkle", Rarity = "Uncommon", Color = Color3.fromRGB(255, 235, 150), Luck = 0.06, ReelSpeed = 0.05, XPBonus = 0.05, CashBonus = 0.06, Particle = "Sparkles", Price = 12000 },
+	{ Id = "FrostMist", Name = "Frost Mist", Rarity = "Rare", Color = Color3.fromRGB(125, 220, 255), Luck = 0.1, ReelSpeed = 0.08, XPBonus = 0.08, CashBonus = 0.08, Particle = "Snow", Price = 30000 },
+	{ Id = "GoldenGlow", Name = "Golden Glow", Rarity = "Rare", Color = Color3.fromRGB(255, 200, 65), Luck = 0.12, ReelSpeed = 0.06, XPBonus = 0.1, CashBonus = 0.12, Particle = "Glow", Price = 45000 },
+	{ Id = "InfernoFlame", Name = "Inferno Flame", Rarity = "Epic", Color = Color3.fromRGB(255, 90, 35), Luck = 0.18, ReelSpeed = 0.12, XPBonus = 0.12, CashBonus = 0.15, Particle = "Fire", Price = 100000 },
+	{ Id = "VoltStorm", Name = "Volt Storm", Rarity = "Epic", Color = Color3.fromRGB(90, 150, 255), Luck = 0.2, ReelSpeed = 0.18, XPBonus = 0.12, CashBonus = 0.12, Particle = "Electric", Price = 140000 },
+	{ Id = "EmeraldAbyss", Name = "Emerald Abyss", Rarity = "Legendary", Color = Color3.fromRGB(25, 230, 135), Luck = 0.3, ReelSpeed = 0.18, XPBonus = 0.2, CashBonus = 0.2, Particle = "Emerald", Price = 400000 },
+	{ Id = "PhantomVoid", Name = "Phantom Void", Rarity = "Legendary", Color = Color3.fromRGB(145, 80, 230), Luck = 0.35, ReelSpeed = 0.22, XPBonus = 0.18, CashBonus = 0.22, Particle = "Void", Price = 550000 },
+	{ Id = "SolarEclipse", Name = "Solar Eclipse", Rarity = "Mythic", Color = Color3.fromRGB(255, 115, 45), Luck = 0.5, ReelSpeed = 0.3, XPBonus = 0.3, CashBonus = 0.3, Particle = "Solar", Price = 2500000 },
+	{ Id = "CelestialAura", Name = "Celestial Aura", Rarity = "Secret", Color = Color3.fromRGB(100, 245, 240), Luck = 0.75, ReelSpeed = 0.4, XPBonus = 0.4, CashBonus = 0.5, Particle = "Celestial", Price = 10000000 },
 }
 
 GameData.PlotUpgrades = {
