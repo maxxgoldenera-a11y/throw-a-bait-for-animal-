@@ -20,7 +20,7 @@ end
 local function sendUpdate(player: Player)
     local data = DataService.Get(player)
     if not data then return end
-    Remotes.GetEvent("TrainingUpdate"):FireClient(player, {
+    Remotes.Get("TrainingUpdate"):FireClient(player, {
         Level = data.TrainingLevel,
         ThrowPower = data.ThrowPower,
         NextCost = getNextCost(data.TrainingLevel),
@@ -85,11 +85,11 @@ local function onUpgradeBar(player: Player, barId: any)
 end
 
 function TrainingService.Start()
-    Remotes.GetEvent("RequestTraining").OnServerEvent:Connect(onTrainingRequest)
-    Remotes.GetEvent("StopTraining").OnServerEvent:Connect(function(player)
+    Remotes.Get("RequestTraining").OnServerEvent:Connect(onTrainingRequest)
+    Remotes.Get("StopTraining").OnServerEvent:Connect(function(player)
         stop(player)
     end)
-    Remotes.GetEvent("RequestUpgradeTrainingBar").OnServerEvent:Connect(onUpgradeBar)
+    Remotes.Get("RequestUpgradeTrainingBar").OnServerEvent:Connect(onUpgradeBar)
     Players.PlayerRemoving:Connect(function(player)
         active[player] = nil
         lastRep[player] = nil
