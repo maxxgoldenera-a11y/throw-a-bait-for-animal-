@@ -82,7 +82,7 @@ status.BackgroundTransparency = 1
 status.Position = UDim2.fromOffset(14, 42)
 status.Size = UDim2.new(1, -28, 0, 28)
 status.Font = Enum.Font.GothamBold
-status.Text = "Dapatkan Aura dari hasil tangkapan atau beli di sini."
+status.Text = "Aura hanya bisa diperoleh melalui pembelian di Aura Shop."
 status.TextColor3 = Color3.fromRGB(195, 205, 220)
 status.TextSize = 11
 status.TextXAlignment = Enum.TextXAlignment.Left
@@ -187,6 +187,6 @@ auraUpdate.OnClientEvent:Connect(function(data)
 	if type(data.Equipped) == "string" then equipped = data.Equipped end
 	if type(data.Cash) == "number" then cash = data.Cash end
 	if type(data.Message) == "string" then status.Text = data.Message
-	else status.Text = "Cash: $" .. tostring(cash) .. " • Dapatkan Aura dari catch atau shop." end
+	else status.Text = "Cash: $" .. tostring(cash) .. " • Aura hanya tersedia melalui Aura Shop." end
 	render()
 end)
