@@ -40,6 +40,8 @@ local function sendUpdate(player: Player)
         XPBonus = xpBonus,
         PowerBonus = bar and bar.PowerBonus or 0,
         Active = active[player] == true,
+        Cash = data.Cash,
+        OwnedBars = data.OwnedTrainingBars or {RustyPullUpBar = true},
     })
 end
 
