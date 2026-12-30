@@ -1,13 +1,13 @@
 --!strict
 -- Mobile-friendly Limited Egg interface. The server owns all prices and reward rolls.
 local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local GameData = require(shared:WaitForChild("GameData"))
 local remotes = ReplicatedStorage:WaitForChild("GameRemotes")
-local requestGacha = remotes:WaitForChild("RequestGacha") :: RemoteEvent
 local gachaResult = remotes:WaitForChild("GachaResult") :: RemoteEvent
 
 local gui = Instance.new("ScreenGui")
@@ -175,7 +175,12 @@ for index, amount in ipairs(GameData.Shop.LimitedEgg.OpenAmounts) do
 	button.BackgroundColor3 = Color3.fromRGB(155, 65, 150)
 	button.BorderSizePixel = 0
 	button.Font = Enum.Font.GothamBlack
-	button.Text = string.format("OPEN %d  •  %d", amount, GameData.Shop.LimitedEgg.Price * amount)
+	local productKey = if amount == 1 then "Open1" elseif amount == 3 then "Open3" else "Open10"
+	local productId = GameData.Shop.LimitedEgg.DeveloperProductIds[productKey]
+	button.Text = if type(productId) == "number" and productId > 0 then string.format("BUY %d  •  ROBUX", amount) else string.format("OPEN %d  •  SET ID", amount)
+	button.Active = type(productId) == "number" and productId > 0
+	button.AutoButtonColor = button.Active
+	button.BackgroundTransparency = if button.Active then 0 else 0.45
 	button.TextColor3 = Color3.new(1, 1, 1)
 	button.TextSize = 11
 	button.Parent = panel
@@ -183,14 +188,36 @@ for index, amount in ipairs(GameData.Shop.LimitedEgg.OpenAmounts) do
 	table.insert(buttons, button)
 	button.Activated:Connect(function()
 		if busy then return end
+		local selectedKey = if amount == 1 then "Open1" elseif amount == 3 then "Open3" else "Open10"
+		local selectedProductId = GameData.Shop.LimitedEgg.DeveloperProductIds[selectedKey]
+		if type(selectedProductId) ~= "number" or selectedProductId <= 0 then
+			status.Text = "Developer Product ID untuk paket ini belum diatur."
+			return
+		end
 		setBusy(true)
-		status.Text = "Membuka Limited Egg..."
-		requestGacha:FireServer(amount)
+		status.Text = "Menunggu konfirmasi pembelian Roblox..."
+		local ok = pcall(function()
+			MarketplaceService:PromptProductPurchase(player, selectedProductId)
+		end)
+		if not ok then
+			setBusy(false)
+			status.Text = "Prompt pembelian tidak dapat dibuka."
+		end
 	end)
 end
 
 openButton.Activated:Connect(function() panel.Visible = not panel.Visible end)
 close.Activated:Connect(function() panel.Visible = false end)
+
+MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, productId, isPurchased)
+	if userId ~= player.UserId then return end
+	if not isPurchased then
+		setBusy(false)
+		status.Text = "Pembelian dibatalkan."
+	else
+		status.Text = "Pembelian dikonfirmasi. Menunggu hadiah masuk..."
+	end
+end)
 
 gachaResult.OnClientEvent:Connect(function(result)
 	setBusy(false)

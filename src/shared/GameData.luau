@@ -247,7 +247,13 @@ GameData.PlotUpgrades = {
 GameData.Shop = {
 	LimitedEgg = {
 		Id = "LimitedEgg",
-		Price = 1000,
+		-- Set these to the Developer Product IDs created in Creator Dashboard.
+		-- Zero keeps the purchase button safely disabled until an ID is configured.
+		DeveloperProductIds = {
+			Open1 = 0,
+			Open3 = 0,
+			Open10 = 0,
+		},
 		Odds = { 40, 27, 18, 10, 4, 1 },
 		OpenAmounts = { 1, 3, 10 },
 	},
