@@ -31,6 +31,8 @@ local function makeDefaultData(): PlayerData
 		SchemaVersion = 2,
 		Cash = Config.Player.StartingCash,
 		ThrowPower = Config.Player.StartingThrowPower,
+		PowerMode = "Max",
+		CustomPowerPercent = 100,
 		FishingPower = Config.Player.StartingFishingPower,
 		TradeTokens = 0,
 		Rod = Config.Player.StartingRod,
@@ -70,6 +72,8 @@ local function reconcile(raw: any): PlayerData
 	result.Cash = math.clamp(tonumber(result.Cash) or Config.Player.StartingCash, 0, Config.Economy.MaxCash)
 	result.TradeTokens = math.clamp(tonumber(result.TradeTokens) or 0, 0, Config.Economy.MaxTradeTokens)
 	result.ThrowPower = math.clamp(tonumber(result.ThrowPower) or Config.Player.StartingThrowPower, 1, Config.Throw.MaxPower)
+	result.PowerMode = if result.PowerMode == "Custom" then "Custom" else "Max"
+	result.CustomPowerPercent = math.clamp(math.floor(tonumber(result.CustomPowerPercent) or 100), 1, 100)
 	result.FishingPower = math.max(1, tonumber(result.FishingPower) or Config.Player.StartingFishingPower)
 	result.PlotSlots = math.clamp(tonumber(result.PlotSlots) or Config.Player.StartingPlotSlots, 1, Config.Inventory.MaxPlotSlots)
 	result.TrainingLevel = math.clamp(tonumber(result.TrainingLevel) or 1, 1, Config.Training.MaxLevel)
@@ -152,6 +156,8 @@ local function publishAttributes(player: Player, data: PlayerData)
 	player:SetAttribute("DataLoaded", true)
 	player:SetAttribute("Cash", data.Cash)
 	player:SetAttribute("ThrowPower", data.ThrowPower)
+	player:SetAttribute("PowerMode", data.PowerMode)
+	player:SetAttribute("CustomPowerPercent", data.CustomPowerPercent)
 	player:SetAttribute("FishingPower", data.FishingPower)
 	player:SetAttribute("EquippedRod", data.Rod)
 	player:SetAttribute("EquippedBait", data.Bait)
