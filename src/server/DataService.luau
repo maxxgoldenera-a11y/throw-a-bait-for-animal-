@@ -58,9 +58,10 @@ local function makeDefaultData(): PlayerData
 	}
 end
 
-local function reconcile(raw: any): PlayerData
+local function reconcile(raw: any): (PlayerData, boolean)
 	local result = makeDefaultData()
-	if type(raw) ~= "table" then return result end
+	if type(raw) ~= "table" then return result, false end
+	local needsMigration = (tonumber(raw.SchemaVersion) or 1) < 2
 
 	for key, defaultValue in pairs(result) do
 		local savedValue = raw[key]
@@ -132,7 +133,7 @@ local function reconcile(raw: any): PlayerData
 	migrateAnimalEntries(result.Inventory)
 	migrateAnimalEntries(result.Collection)
 
-	return result
+	return result, needsMigration
 end
 
 local function updateLeaderstats(player: Player, data: PlayerData)
@@ -264,9 +265,10 @@ local function loadPlayer(player: Player)
 		return
 	end
 
-	sessions[player] = reconcile(loaded)
-	-- A successful GetAsync returning nil means this is a new player, not a load failure.
-	dirty[player] = loaded == nil
+	local reconciledData, needsMigration = reconcile(loaded)
+	sessions[player] = reconciledData
+	-- Persist new-player defaults and schema migrations on the next autosave.
+	dirty[player] = loaded == nil or needsMigration
 	revisions[player] = 0
 	publishAttributes(player, sessions[player])
 	updateLeaderstats(player, sessions[player])
