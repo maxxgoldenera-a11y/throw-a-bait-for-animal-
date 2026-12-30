@@ -11,11 +11,13 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
+local AuraService = require(script.Parent:WaitForChild("AuraService"))
 
 local FishingService = {}
 local lastCast: {[Player]: number} = {}
 local chargeStarted: {[Player]: number} = {}
 local rng = Random.new()
+local sendCollectionData
 
 local function getEquippedBonuses(data: {[string]: any})
 	local rod = GameData.GetRod(data.Rod) or GameData.GetRod(Config.Player.StartingRod)
@@ -162,6 +164,8 @@ local function handleCast(player: Player, action: any)
 		end
 	end
 
+	AuraService.TryCatchDrop(player, luck)
+
 	DataService.Update(player, function(current)
 		current.TotalCatches += 1
 		if variant ~= "Normal" then
@@ -190,7 +194,7 @@ local function handleCast(player: Player, action: any)
 	})
 end
 
-local function sendCollectionData(player: Player)
+sendCollectionData = function(player: Player)
 	local data = DataService.Get(player)
 	if not data then return end
 	Remotes.Get("CollectionUpdate"):FireClient(player, data.Collection)
