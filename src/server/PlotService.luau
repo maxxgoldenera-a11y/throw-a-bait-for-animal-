@@ -90,7 +90,7 @@ function PlotService.AddAnimal(player: Player, animalId: string): boolean
     slot.Value = animalId
     slot.Parent = plot.AnimalSlots
     table.insert(data.Collection, animalId)
-    Remotes.GetEvent("PlotUpdate"):FireClient(player, { Used = #plot.AnimalSlots:GetChildren(), Capacity = data.PlotSlots })
+    Remotes.Get("PlotUpdate"):FireClient(player, { Used = #plot.AnimalSlots:GetChildren(), Capacity = data.PlotSlots })
     return true
 end
 
