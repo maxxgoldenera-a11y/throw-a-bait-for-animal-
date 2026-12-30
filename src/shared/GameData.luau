@@ -107,6 +107,14 @@ GameData.Rods = {
 	{ Id = "PhantomRod", Name = "Phantom Rod", Tier = 10, Rarity = "Legendary", Price = 600000000, PowerBonus = 1400, LuckBonus = 0.75, ReelSpeed = 1.38, Odds = 125 },
 	{ Id = "SolarEclipseRod", Name = "Solar Eclipse Rod", Tier = 11, Rarity = "Mythic", Price = 5000000000, PowerBonus = 2500, LuckBonus = 1, ReelSpeed = 1.45, Odds = 250 },
 	{ Id = "CelestialAuraRod", Name = "Celestial Aura Rod", Tier = 12, Rarity = "Secret", Price = 50000000000, PowerBonus = 5000, LuckBonus = 1.5, ReelSpeed = 1.55, Odds = 1000 },
+	{ Id = "RadiantStarRod", Name = "Radiant Star Rod", Tier = 13, Rarity = "Mythic", Price = 250000000000, PowerBonus = 6500, LuckBonus = 1.8, ReelSpeed = 1.62, Odds = 1500 },
+	{ Id = "AstralCoreRod", Name = "Astral Core Rod", Tier = 14, Rarity = "Mythic", Price = 750000000000, PowerBonus = 8000, LuckBonus = 2.1, ReelSpeed = 1.70, Odds = 2000 },
+	{ Id = "EternalFlameRod", Name = "Eternal Flame Rod", Tier = 15, Rarity = "Secret", Price = 1500000000000, PowerBonus = 10000, LuckBonus = 2.5, ReelSpeed = 1.78, Odds = 2500 },
+	{ Id = "PhantomDimensionRod", Name = "Phantom Dimension Rod", Tier = 16, Rarity = "Secret", Price = 3000000000000, PowerBonus = 13000, LuckBonus = 3.0, ReelSpeed = 1.87, Odds = 3000 },
+	{ Id = "CelestialOceanRod", Name = "Celestial Ocean Rod", Tier = 17, Rarity = "Secret", Price = 4500000000000, PowerBonus = 16000, LuckBonus = 3.5, ReelSpeed = 1.96, Odds = 3500 },
+	{ Id = "CosmicRiftRod", Name = "Cosmic Rift Rod", Tier = 18, Rarity = "Secret", Price = 6000000000000, PowerBonus = 20000, LuckBonus = 4.0, ReelSpeed = 2.06, Odds = 4000 },
+	{ Id = "EternalVoidRod", Name = "Eternal Void Rod", Tier = 19, Rarity = "Apex", Price = 7500000000000, PowerBonus = 24000, LuckBonus = 4.5, ReelSpeed = 2.16, Odds = 5000 },
+	{ Id = "InfinityRod", Name = "Infinity Rod", Tier = 20, Rarity = "Apex", Price = 8500000000000, PowerBonus = 28000, LuckBonus = 5.0, ReelSpeed = 2.28, Odds = 7500 },
 }
 
 GameData.Baits = {
@@ -209,6 +217,10 @@ GameData.TrainingBars = {
 	{ Id = "BlueFlameBar", Name = "Blue Flame Bar", Tier = 6, Price = 3000000, XPBonus = 0.6, PowerBonus = 900 },
 	{ Id = "ThunderAuraBar", Name = "Thunder Aura Bar", Tier = 7, Price = 20000000, XPBonus = 0.8, PowerBonus = 1500 },
 	{ Id = "CelestialVoidBar", Name = "Celestial Void Bar", Tier = 8, Price = 150000000, XPBonus = 1, PowerBonus = 2500 },
+	{ Id = "RadiantStarBar", Name = "Radiant Star Bar", Tier = 9, Price = 500000000, XPBonus = 1.2, PowerBonus = 2900 },
+	{ Id = "AstralCoreBar", Name = "Astral Core Bar", Tier = 10, Price = 2500000000, XPBonus = 1.4, PowerBonus = 3400 },
+	{ Id = "EternalFlameBar", Name = "Eternal Flame Bar", Tier = 11, Price = 12500000000, XPBonus = 1.6, PowerBonus = 3900 },
+	{ Id = "InfinityVoidBar", Name = "Infinity Void Bar", Tier = 12, Price = 62500000000, XPBonus = 2.0, PowerBonus = 4900 },
 }
 
 GameData.Training = {
