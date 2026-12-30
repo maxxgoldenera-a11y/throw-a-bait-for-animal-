@@ -261,10 +261,6 @@ GameData.Shop = {
 }
 
 GameData.Events = {
-	VaultInterval = 1800,
-	VaultDuration = 300,
-	VaultKeyItemId = "VaultKey",
-	DailyQuestDays = 7,
 	DailyRewards = {
 		{ Day = 1, Cash = 500 },
 		{ Day = 2, Cash = 1000 },
