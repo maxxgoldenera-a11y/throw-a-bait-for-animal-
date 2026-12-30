@@ -30,6 +30,7 @@ local REMOTE_NAMES = {
 
 	-- Aura
 	"RequestEquipAura",
+	"RequestBuyAura",
 	"RequestAuraData",
 	"AuraUpdate",
 
