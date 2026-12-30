@@ -248,9 +248,9 @@ local function startPassiveIncome(player: Player)
 				end
 			end
 			if incomePerSecond > 0 then
-				local aura = GameData.GetAura(data.Aura)
-				local multiplier = 1 + (aura and aura.CashBonus or 0)
-				local earned = math.floor(incomePerSecond * multiplier)
+				-- Animal CPS is determined by its base CPS and stored Variant multiplier only.
+				-- Aura bonuses must never modify passive animal income.
+				local earned = math.floor(incomePerSecond)
 				DataService.Update(player, function(currentData)
 					currentData.Cash += earned
 					currentData.TotalMoneyEarned = (currentData.TotalMoneyEarned or 0) + earned
