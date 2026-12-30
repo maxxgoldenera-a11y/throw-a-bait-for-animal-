@@ -165,8 +165,17 @@ function Service.Start()
 		busy[player] = nil
 	end)
 
+	Players.PlayerAdded:Connect(function(player)
+		task.spawn(function()
+			if DataService.WaitForData(player, 25) then sendInventory(player) end
+		end)
+	end)
 	Players.PlayerRemoving:Connect(function(player) busy[player] = nil end)
-	for _, player in ipairs(Players:GetPlayers()) do task.defer(sendInventory, player) end
+	for _, player in ipairs(Players:GetPlayers()) do
+		task.spawn(function()
+			if DataService.WaitForData(player, 25) then sendInventory(player) end
+		end)
+	end
 end
 
 return Service
