@@ -233,9 +233,36 @@ function PlotService.AddAnimal(player: Player, animalId: string, variant: string
 	return true
 end
 
+local function startPassiveIncome(player: Player)
+	task.spawn(function()
+		while player.Parent do
+			task.wait(1)
+			local data = DataService.Get(player)
+			if not data then break end
+			local incomePerSecond = 0
+			if type(data.Collection) == "table" then
+				for _, entry in ipairs(data.Collection) do
+					local value = if type(entry) == "table" then tonumber(entry.ValuePerSecond) or 0
+						else (GameData.GetAnimal(tostring(entry)) and GameData.GetAnimal(tostring(entry)).ValuePerSecond or 0)
+					incomePerSecond += math.max(0, value)
+				end
+			end
+			if incomePerSecond > 0 then
+				DataService.Update(player, function(currentData)
+					currentData.Cash += incomePerSecond
+					currentData.TotalMoneyEarned = (currentData.TotalMoneyEarned or 0) + incomePerSecond
+				end)
+			end
+		end
+	end)
+end
+
 local function onPlayerAdded(player: Player)
 	task.spawn(function()
-		if DataService.WaitForData(player, 20) then allocate(player) end
+		if DataService.WaitForData(player, 20) then
+			allocate(player)
+			startPassiveIncome(player)
+		end
 	end)
 end
 
