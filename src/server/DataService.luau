@@ -53,7 +53,6 @@ local function makeDefaultData(): PlayerData
 		TotalMoneyEarned = 0,
 		TotalLuckyCatches = 0,
 		LastDailyClaim = 0,
-		ProcessedReceipts = {},
 	}
 end
 
@@ -84,7 +83,6 @@ local function reconcile(raw: any): PlayerData
 	if type(result.Inventory) ~= "table" then result.Inventory = {} end
 	if type(result.Collection) ~= "table" then result.Collection = {} end
 	if type(result.Index) ~= "table" then result.Index = {} end
-	if type(result.ProcessedReceipts) ~= "table" then result.ProcessedReceipts = {} end
 
 	return result
 end

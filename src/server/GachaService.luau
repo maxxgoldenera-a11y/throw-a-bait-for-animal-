@@ -1,6 +1,5 @@
 --!strict
--- Server-authoritative Limited Egg reward granting.
--- Purchases are fulfilled only by DeveloperProductService after Roblox confirms a receipt.
+-- Server-authoritative Limited Egg purchase and reward flow.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -38,44 +37,67 @@ local function rollReward(pool: {any}, weights: {number})
 	return pool[#pool]
 end
 
-function Service.GrantLimitedEggs(player: Player, amount: number, purchaseId: string): boolean
-	if busy[player] then return false end
-	if amount ~= 1 and amount ~= 3 and amount ~= 10 then return false end
-	if type(purchaseId) ~= "string" or purchaseId == "" then return false end
+local function isAllowedAmount(amount: any): boolean
+	if type(amount) ~= "number" or amount % 1 ~= 0 then return false end
+	for _, allowed in ipairs(GameData.Shop.LimitedEgg.OpenAmounts) do
+		if amount == allowed then return true end
+	end
+	return false
+end
 
-	local data = DataService.Get(player)
-	if not data then return false end
-	if type(data.ProcessedReceipts) == "table" and data.ProcessedReceipts[purchaseId] == true then
-		return true
+local function handleRequest(player: Player, rawAmount: any)
+	if busy[player] then return end
+	if not isAllowedAmount(rawAmount) then
+		notify(player, "Jumlah Limited Egg tidak valid.")
+		return
 	end
 
+	local data = DataService.Get(player)
+	if not data then
+		notify(player, "Data pemain belum siap.")
+		return
+	end
+
+	local eggConfig = GameData.Shop.LimitedEgg
 	local pool = getRewardPool()
-	local weights = GameData.Shop.LimitedEgg.Odds
-	if #pool ~= 6 or #weights ~= 6 then
-		warn("[GachaService] Limited Egg requires exactly six Exclusive rewards and six weights.")
-		return false
+	local weights = eggConfig.Odds
+	if #pool ~= #weights or #pool == 0 then
+		warn("[GachaService] Limited Egg reward pool and odds do not match.")
+		notify(player, "Limited Egg sedang tidak tersedia.")
+		return
 	end
 
 	local totalWeight = 0
 	for _, weight in ipairs(weights) do
-		if type(weight) ~= "number" or weight < 0 then return false end
+		if type(weight) ~= "number" or weight < 0 then
+			notify(player, "Konfigurasi peluang Limited Egg tidak valid.")
+			return
+		end
 		totalWeight += weight
 	end
 	if totalWeight ~= 100 then
 		warn("[GachaService] Limited Egg odds must total 100; got", totalWeight)
-		return false
+		notify(player, "Konfigurasi peluang Limited Egg tidak valid.")
+		return
 	end
 
+	local amount = rawAmount :: number
+	local totalPrice = eggConfig.Price * amount
+	if data.Cash < totalPrice then
+		notify(player, "Cash tidak cukup untuk membuka Limited Egg.")
+		return
+	end
 	if #data.Inventory + amount > Config.Inventory.MaxBackpackCapacity then
-		notify(player, "Pembelian diterima, tetapi Backpack penuh. Kosongkan ruang agar Egg dapat diberikan.")
-		return false
+		notify(player, "Backpack tidak memiliki ruang yang cukup.")
+		return
 	end
 
 	busy[player] = true
 	local rewards = {}
 	local success = DataService.Update(player, function(current)
-		if current.ProcessedReceipts[purchaseId] == true then return end
+		assert(current.Cash >= totalPrice, "Insufficient Cash")
 		assert(#current.Inventory + amount <= Config.Inventory.MaxBackpackCapacity, "Backpack full")
+		current.Cash -= totalPrice
 		for _ = 1, amount do
 			local animal = rollReward(pool, weights)
 			local entry = {
@@ -94,7 +116,6 @@ function Service.GrantLimitedEggs(player: Player, amount: number, purchaseId: st
 				ValuePerSecond = animal.ValuePerSecond,
 			})
 		end
-		current.ProcessedReceipts[purchaseId] = true
 	end)
 
 	if success then
@@ -103,20 +124,23 @@ function Service.GrantLimitedEggs(player: Player, amount: number, purchaseId: st
 			Remotes.Get("InventoryUpdate"):FireClient(player, updated.Inventory)
 			Remotes.Get("IndexUpdate"):FireClient(player, updated.Index)
 		end
-		if #rewards > 0 then
-			Remotes.Get("GachaResult"):FireClient(player, {
-				Success = true,
-				Amount = amount,
-				Rewards = rewards,
-				Payment = "Robux",
-			})
-		end
+		Remotes.Get("GachaResult"):FireClient(player, {
+			Success = true,
+			Amount = amount,
+			Rewards = rewards,
+			CashSpent = totalPrice,
+		})
 	else
-		notify(player, "Limited Egg belum dapat diberikan. Roblox akan mencoba memproses pembelian kembali.")
+		notify(player, "Transaksi Limited Egg gagal. Tidak ada hadiah yang diberikan.")
 	end
-
 	busy[player] = nil
-	return success
+end
+
+function Service.Start()
+	Remotes.Get("RequestGacha").OnServerEvent:Connect(handleRequest)
+	Players.PlayerRemoving:Connect(function(player)
+		busy[player] = nil
+	end)
 end
 
 return Service
