@@ -5,6 +5,7 @@ local player = Players.LocalPlayer
 local GameData = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameData"))
 local remotes = ReplicatedStorage:WaitForChild("GameRemotes")
 local requestEquip = remotes:WaitForChild("RequestEquipAura") :: RemoteEvent
+local requestData = remotes:WaitForChild("RequestAuraData") :: RemoteEvent
 local auraUpdate = remotes:WaitForChild("AuraUpdate") :: RemoteEvent
 local owned: {[string]: boolean} = {}
 local equipped = ""
@@ -171,7 +172,10 @@ local function render()
  end
 end
 
-open.Activated:Connect(function() panel.Visible = not panel.Visible end)
+open.Activated:Connect(function()
+ panel.Visible = not panel.Visible
+ if panel.Visible then requestData:FireServer() end
+end)
 close.Activated:Connect(function() panel.Visible = false end)
 auraUpdate.OnClientEvent:Connect(function(data)
  if type(data) ~= "table" then return end
