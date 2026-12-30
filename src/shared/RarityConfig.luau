@@ -1,17 +1,11 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local GameData = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameData"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local GameData = require(Shared:WaitForChild("GameData"))
+local MutationConfig = require(Shared:WaitForChild("MutationConfig"))
 
 local RarityConfig = {}
-
--- Raw Luck has diminishing returns and approaches (but never exceeds) 10x.
--- This preserves progression without allowing endgame gear to guarantee Apex catches.
 local MAX_EFFECTIVE_LUCK = 10
-local VARIANT_BASE_ODDS = {
-	EMERALD = 1500,
-	GOLD = 250,
-	BIG = 500,
-}
 
 function RarityConfig.GetColor(rarity: string): Color3
 	local config = GameData.RarityConfig[rarity]
@@ -32,11 +26,9 @@ function RarityConfig.GetEffectiveLuck(luckMultiplier: number): number
 	return math.min(MAX_EFFECTIVE_LUCK, effectiveLuck)
 end
 
--- Effective Luck reduces denominators, but the soft cap prevents guaranteed rare catches.
 function RarityConfig.GetAdjustedOdds(baseOdds: number, luckMultiplier: number): number
 	local safeOdds = math.max(1, math.floor(baseOdds))
-	local effectiveLuck = RarityConfig.GetEffectiveLuck(luckMultiplier)
-	return math.max(1, math.floor(safeOdds / effectiveLuck))
+	return math.max(1, math.floor(safeOdds / RarityConfig.GetEffectiveLuck(luckMultiplier)))
 end
 
 function RarityConfig.RollOdds(baseOdds: number, luckMultiplier: number, randomObject: Random?): boolean
@@ -45,27 +37,45 @@ function RarityConfig.RollOdds(baseOdds: number, luckMultiplier: number, randomO
 	return rng:NextInteger(1, odds) == 1
 end
 
--- Each Variant has its own probability, checked in value-priority order.
--- The checks are mutually exclusive, so their probability ranges cannot overlap.
-function RarityConfig.RollVariant(luckMultiplier: number, randomObject: Random?): string
+-- Weather bonus is an additive probability applied only to its matching Mutation.
+-- It is deliberately independent from LuckMultiplier.
+function RarityConfig.RollMutation(luckMultiplier: number, activeWeatherMutation: string?, randomObject: Random?): string
 	local rng = randomObject or Random.new()
 	local effectiveLuck = RarityConfig.GetEffectiveLuck(luckMultiplier)
-
-	if rng:NextNumber() < math.min(1, effectiveLuck / VARIANT_BASE_ODDS.EMERALD) then
-		return "EMERALD"
-	end
-	if rng:NextNumber() < math.min(1, effectiveLuck / VARIANT_BASE_ODDS.GOLD) then
-		return "GOLD"
-	end
-	if rng:NextNumber() < math.min(1, effectiveLuck / VARIANT_BASE_ODDS.BIG) then
-		return "BIG"
+	for _, mutationName in ipairs(MutationConfig.MutationOrder) do
+		local config = MutationConfig.Mutations[mutationName]
+		local weatherBonus = 0
+		if activeWeatherMutation == mutationName then
+			weatherBonus = math.max(0, tonumber(MutationConfig.WeatherMutationChanceBonus[mutationName]) or 0)
+		end
+		local chance = math.clamp((effectiveLuck / config.BaseOdds) + weatherBonus, 0, 1)
+		if rng:NextNumber() < chance then
+			return mutationName
+		end
 	end
 	return "Normal"
 end
 
-function RarityConfig.GetValueMultiplier(variant: string): number
-	local data = GameData.Variants[variant]
-	return if data then data.ValueMultiplier else 1
+-- Size is rolled independently from Mutation and is never affected by Luck or Weather.
+function RarityConfig.RollSize(randomObject: Random?): string
+	local rng = randomObject or Random.new()
+	for _, sizeName in ipairs(MutationConfig.SizeOrder) do
+		local config = MutationConfig.Sizes[sizeName]
+		if rng:NextNumber() < (1 / config.BaseOdds) then
+			return sizeName
+		end
+	end
+	return "Normal"
+end
+
+function RarityConfig.GetMutationCPSMultiplier(mutation: string): number
+	local data = MutationConfig.Mutations[mutation]
+	return if data then data.CPSMultiplier else 1
+end
+
+function RarityConfig.GetSizeCPSMultiplier(size: string): number
+	local data = MutationConfig.Sizes[size]
+	return if data then data.CPSMultiplier else 1
 end
 
 function RarityConfig.GetRarityFromOdds(odds: number): string
