@@ -70,12 +70,19 @@ local function allocate(player: Player)
 
     local data = DataService.Get(player)
     if data and type(data.Collection) == "table" then
-        for _, animalId in ipairs(data.Collection) do
+        for _, entry in ipairs(data.Collection) do
             if #plot.AnimalSlots:GetChildren() >= data.PlotSlots then break end
+            local animalId = if type(entry) == "string" then entry
+                elseif type(entry) == "table" then entry.AnimalId
+                else nil
             if type(animalId) == "string" then
                 local slot = Instance.new("StringValue")
                 slot.Name = "Animal_" .. tostring(#plot.AnimalSlots:GetChildren() + 1)
                 slot.Value = animalId
+                if type(entry) == "table" then
+                    slot:SetAttribute("Variant", tostring(entry.Variant or "Normal"))
+                    slot:SetAttribute("ValuePerSecond", tonumber(entry.ValuePerSecond) or 0)
+                end
                 slot.Parent = plot.AnimalSlots
             end
         end
@@ -100,18 +107,20 @@ function PlotService.GetFreeSlots(player: Player): number
     return math.max(0, data.PlotSlots - used)
 end
 
-function PlotService.AddAnimal(player: Player, animalId: string): boolean
+function PlotService.AddAnimal(player: Player, animalId: string, variant: string?, valuePerSecond: number?): boolean
     local data = DataService.Get(player)
     local plot = plots[player]
     if not data or not plot or PlotService.GetFreeSlots(player) <= 0 then return false end
     local added = DataService.Update(player, function(current)
-        table.insert(current.Collection, animalId)
+        table.insert(current.Collection, { AnimalId = animalId, Variant = variant or "Normal", ValuePerSecond = valuePerSecond or 0 })
     end)
     if not added then return false end
 
     local slot = Instance.new("StringValue")
     slot.Name = "Animal_" .. tostring(#plot.AnimalSlots:GetChildren() + 1)
     slot.Value = animalId
+    slot:SetAttribute("Variant", variant or "Normal")
+    slot:SetAttribute("ValuePerSecond", valuePerSecond or 0)
     slot.Parent = plot.AnimalSlots
 
     Remotes.Get("PlotUpdate"):FireClient(player, {
