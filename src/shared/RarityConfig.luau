@@ -4,6 +4,15 @@ local GameData = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("
 
 local RarityConfig = {}
 
+-- Raw Luck has diminishing returns and approaches (but never exceeds) 10x.
+-- This preserves progression without allowing endgame gear to guarantee Apex catches.
+local MAX_EFFECTIVE_LUCK = 10
+local VARIANT_BASE_ODDS = {
+	EMERALD = 1500,
+	GOLD = 250,
+	BIG = 500,
+}
+
 function RarityConfig.GetColor(rarity: string): Color3
 	local config = GameData.RarityConfig[rarity]
 	return if config then config.Color else Color3.new(1, 1, 1)
@@ -17,11 +26,17 @@ function RarityConfig.GetOddsText(odds: number): string
 	return "1 in " .. tostring(math.max(1, math.floor(odds)))
 end
 
--- Luck improves odds by reducing the denominator. It does not guarantee a rare result.
+function RarityConfig.GetEffectiveLuck(luckMultiplier: number): number
+	local rawLuck = math.max(1, luckMultiplier)
+	local effectiveLuck = 1 + ((MAX_EFFECTIVE_LUCK - 1) * (rawLuck - 1)) / (rawLuck + 99)
+	return math.min(MAX_EFFECTIVE_LUCK, effectiveLuck)
+end
+
+-- Effective Luck reduces denominators, but the soft cap prevents guaranteed rare catches.
 function RarityConfig.GetAdjustedOdds(baseOdds: number, luckMultiplier: number): number
 	local safeOdds = math.max(1, math.floor(baseOdds))
-	local safeLuck = math.max(1, luckMultiplier)
-	return math.max(1, math.floor(safeOdds / safeLuck))
+	local effectiveLuck = RarityConfig.GetEffectiveLuck(luckMultiplier)
+	return math.max(1, math.floor(safeOdds / effectiveLuck))
 end
 
 function RarityConfig.RollOdds(baseOdds: number, luckMultiplier: number, randomObject: Random?): boolean
@@ -30,19 +45,19 @@ function RarityConfig.RollOdds(baseOdds: number, luckMultiplier: number, randomO
 	return rng:NextInteger(1, odds) == 1
 end
 
+-- Each Variant has its own probability, checked in value-priority order.
+-- The checks are mutually exclusive, so their probability ranges cannot overlap.
 function RarityConfig.RollVariant(luckMultiplier: number, randomObject: Random?): string
 	local rng = randomObject or Random.new()
-	local luck = math.max(1, luckMultiplier)
-	local goldChance = math.max(2, math.floor(250 / luck))
-	local emeraldChance = math.max(5, math.floor(1500 / luck))
-	local bigChance = math.max(3, math.floor(500 / luck))
+	local effectiveLuck = RarityConfig.GetEffectiveLuck(luckMultiplier)
 
-	local roll = rng:NextInteger(1, 10000)
-	if roll <= math.min(1000, math.floor(10000 / emeraldChance)) then
+	if rng:NextNumber() < math.min(1, effectiveLuck / VARIANT_BASE_ODDS.EMERALD) then
 		return "EMERALD"
-	elseif roll <= math.min(2500, math.floor(10000 / goldChance)) then
+	end
+	if rng:NextNumber() < math.min(1, effectiveLuck / VARIANT_BASE_ODDS.GOLD) then
 		return "GOLD"
-	elseif roll <= math.min(4000, math.floor(10000 / bigChance)) then
+	end
+	if rng:NextNumber() < math.min(1, effectiveLuck / VARIANT_BASE_ODDS.BIG) then
 		return "BIG"
 	end
 	return "Normal"
