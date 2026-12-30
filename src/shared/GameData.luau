@@ -22,6 +22,7 @@ GameData.RarityConfig = {
 	Legendary = { Order = 5, MinOdds = 51, MaxOdds = 150, Color = Color3.fromRGB(255, 190, 55) },
 	Mythic = { Order = 6, MinOdds = 250, MaxOdds = 999, Color = Color3.fromRGB(255, 75, 105) },
 	Secret = { Order = 7, MinOdds = 1000, MaxOdds = math.huge, Color = Color3.fromRGB(35, 235, 225) },
+	Exclusive = { Order = 8, MinOdds = math.huge, MaxOdds = math.huge, Color = Color3.fromRGB(255, 105, 225) },
 }
 
 GameData.Variants = {
@@ -185,6 +186,14 @@ GameData.Animals = {
 	{ Id = "MiniPlesiosaur", Name = "Mini Plesiosaur", Biome = "AncientAbyss", Rarity = "Rare", Odds = 22, ValuePerSecond = 450 },
 	{ Id = "ObsidianShark", Name = "Obsidian Shark", Biome = "AncientAbyss", Rarity = "Epic", Odds = 40, ValuePerSecond = 700 },
 	{ Id = "AbyssalKraken", Name = "Abyssal Kraken", Biome = "AncientAbyss", Rarity = "Legendary", Odds = 150, ValuePerSecond = 1200 },
+
+	-- Limited Egg exclusives. The dedicated biome key keeps these out of normal fishing pools.
+	{ Id = "MoonlitKitsune", Name = "Moonlit Kitsune", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 2500 },
+	{ Id = "CrystalGriffin", Name = "Crystal Griffin", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 5000 },
+	{ Id = "CelestialPhoenix", Name = "Celestial Phoenix", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 10000 },
+	{ Id = "AstralLeviathan", Name = "Astral Leviathan", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 25000 },
+	{ Id = "EternalDragon", Name = "Eternal Dragon", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 60000 },
+	{ Id = "VoidSeraph", Name = "Void Seraph", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 150000 },
 }
 
 GameData.TrainingBars = {
