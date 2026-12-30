@@ -38,7 +38,9 @@ local function makeDefaultData(): PlayerData
 		Aura = Config.Player.StartingAura,
 		PlotSlots = Config.Player.StartingPlotSlots,
 		TrainingLevel = 1,
+		TrainingXP = 0,
 		TrainingBar = "RustyPullUpBar",
+		OwnedTrainingBars = {RustyPullUpBar = true},
 		OwnedRods = {[Config.Player.StartingRod] = true},
 		OwnedBaits = {[Config.Player.StartingBait] = true},
 		OwnedAuras = {[Config.Player.StartingAura] = true},
@@ -71,11 +73,13 @@ local function reconcile(raw: any): PlayerData
 	result.FishingPower = math.max(1, tonumber(result.FishingPower) or Config.Player.StartingFishingPower)
 	result.PlotSlots = math.clamp(tonumber(result.PlotSlots) or Config.Player.StartingPlotSlots, 1, Config.Inventory.MaxPlotSlots)
 	result.TrainingLevel = math.clamp(tonumber(result.TrainingLevel) or 1, 1, Config.Training.MaxLevel)
+	result.TrainingXP = math.max(0, math.floor(tonumber(result.TrainingXP) or 0))
 	result.SchemaVersion = 1
 
 	if type(result.OwnedRods) ~= "table" then result.OwnedRods = makeDefaultData().OwnedRods end
 	if type(result.OwnedBaits) ~= "table" then result.OwnedBaits = makeDefaultData().OwnedBaits end
 	if type(result.OwnedAuras) ~= "table" then result.OwnedAuras = makeDefaultData().OwnedAuras end
+	if type(result.OwnedTrainingBars) ~= "table" then result.OwnedTrainingBars = makeDefaultData().OwnedTrainingBars end
 	if type(result.Inventory) ~= "table" then result.Inventory = {} end
 	if type(result.Collection) ~= "table" then result.Collection = {} end
 	if type(result.Index) ~= "table" then result.Index = {} end
