@@ -11,6 +11,8 @@ local REMOTE_NAMES = {
 
 	-- Fishing
 	"RequestCast",
+	"RequestSetPowerSettings",
+	"PowerSettingsUpdate",
 	"CastResult",
 	"FishingUpdate",
 	"CatchReveal",
