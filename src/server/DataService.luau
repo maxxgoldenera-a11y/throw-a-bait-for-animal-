@@ -28,7 +28,7 @@ end
 
 local function makeDefaultData(): PlayerData
 	return {
-		SchemaVersion = 1,
+		SchemaVersion = 2,
 		Cash = Config.Player.StartingCash,
 		ThrowPower = Config.Player.StartingThrowPower,
 		FishingPower = Config.Player.StartingFishingPower,
@@ -74,7 +74,7 @@ local function reconcile(raw: any): PlayerData
 	result.PlotSlots = math.clamp(tonumber(result.PlotSlots) or Config.Player.StartingPlotSlots, 1, Config.Inventory.MaxPlotSlots)
 	result.TrainingLevel = math.clamp(tonumber(result.TrainingLevel) or 1, 1, Config.Training.MaxLevel)
 	result.TrainingXP = math.max(0, math.floor(tonumber(result.TrainingXP) or 0))
-	result.SchemaVersion = 1
+	result.SchemaVersion = 2
 
 	if type(result.OwnedRods) ~= "table" then result.OwnedRods = makeDefaultData().OwnedRods end
 	if type(result.OwnedBaits) ~= "table" then result.OwnedBaits = makeDefaultData().OwnedBaits end
@@ -83,6 +83,50 @@ local function reconcile(raw: any): PlayerData
 	if type(result.Inventory) ~= "table" then result.Inventory = {} end
 	if type(result.Collection) ~= "table" then result.Collection = {} end
 	if type(result.Index) ~= "table" then result.Index = {} end
+
+	-- Schema v2 migrates the legacy Variant field into independent Mutation and Size.
+	-- Existing ValuePerSecond is preserved exactly to prevent a silent economy nerf.
+	local function migrateAnimalEntries(entries: {any})
+		for index, entry in ipairs(entries) do
+			if type(entry) == "string" then
+				local animal = require(Shared:WaitForChild("GameData")).GetAnimal(entry)
+				entries[index] = {
+					AnimalId = entry,
+					Mutation = "Normal",
+					Size = "Normal",
+					ValuePerSecond = animal and animal.ValuePerSecond or 0,
+				}
+			elseif type(entry) == "table" then
+				local legacyVariant = tostring(entry.Variant or "")
+				local mutation = tostring(entry.Mutation or "Normal")
+				local size = tostring(entry.Size or "Normal")
+				if legacyVariant == "GOLD" then mutation = "Gold"
+				elseif legacyVariant == "EMERALD" then mutation = "Emerald"
+				elseif legacyVariant == "BIG" then size = "Big"
+				elseif legacyVariant == "Normal" or legacyVariant == "" then
+					-- Keep explicit v2 fields when present; otherwise use Normal.
+				else
+					mutation = "Normal"
+				end
+				local validMutations = {Normal=true, Gold=true, Diamond=true, Emerald=true, Rainbow=true, Void=true}
+				local validSizes = {Normal=true, Tiny=true, Big=true, Giant=true, Titanic=true}
+				if not validMutations[mutation] then mutation = "Normal" end
+				if not validSizes[size] then size = "Normal" end
+				entry.Mutation = mutation
+				entry.Size = size
+				entry.Variant = nil
+				if tonumber(entry.ValuePerSecond) == nil then
+					local animal = require(Shared:WaitForChild("GameData")).GetAnimal(tostring(entry.AnimalId or ""))
+					local base = animal and animal.ValuePerSecond or 0
+					local mutationMultiplier = ({Normal=1, Gold=2, Diamond=3, Emerald=5, Rainbow=10, Void=20})[mutation] or 1
+					local sizeMultiplier = ({Normal=1, Tiny=0.5, Big=2, Giant=5, Titanic=10})[size] or 1
+					entry.ValuePerSecond = math.floor(base * mutationMultiplier * sizeMultiplier)
+				end
+			end
+		end
+	end
+	migrateAnimalEntries(result.Inventory)
+	migrateAnimalEntries(result.Collection)
 
 	return result
 end
