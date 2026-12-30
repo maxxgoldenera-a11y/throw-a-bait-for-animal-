@@ -11,7 +11,6 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
-local AuraService = require(script.Parent:WaitForChild("AuraService"))
 
 local FishingService = {}
 local lastCast: {[Player]: number} = {}
@@ -163,8 +162,6 @@ local function handleCast(player: Player, action: any)
 			return
 		end
 	end
-
-	AuraService.TryCatchDrop(player, luck)
 
 	DataService.Update(player, function(current)
 		current.TotalCatches += 1
