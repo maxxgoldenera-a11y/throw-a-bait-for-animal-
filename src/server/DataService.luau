@@ -14,6 +14,7 @@ type PlayerData = {[string]: any}
 local sessions: {[Player]: PlayerData} = {}
 local saving: {[Player]: boolean} = {}
 local dirty: {[Player]: boolean} = {}
+local revisions: {[Player]: number} = {}
 local started = false
 
 local function deepCopy(value: any): any
@@ -134,18 +135,26 @@ function DataService.Update(player: Player, callback: (PlayerData) -> ())
 	end
 
 	dirty[player] = true
+	revisions[player] = (revisions[player] or 0) + 1
 	updateLeaderstats(player, data)
 	publishAttributes(player, data)
 	return true
 end
 
 function DataService.Save(player: Player): boolean
+	local waitDeadline = os.clock() + 25
+	while saving[player] and os.clock() < waitDeadline do
+		task.wait(0.1)
+	end
+
 	local data = sessions[player]
-	if not data or saving[player] then return false end
+	if not data then return false end
+	if saving[player] then return false end
 	if not dirty[player] then return true end
 
 	saving[player] = true
 	local payload = deepCopy(data)
+	local savedRevision = revisions[player] or 0
 	local key = "player_" .. player.UserId
 	local success = false
 
@@ -165,7 +174,7 @@ function DataService.Save(player: Player): boolean
 		end
 	end
 
-	if success and sessions[player] == data then
+	if success and sessions[player] == data and (revisions[player] or 0) == savedRevision then
 		dirty[player] = false
 	end
 	saving[player] = nil
@@ -204,15 +213,24 @@ local function loadPlayer(player: Player)
 	sessions[player] = reconcile(loaded)
 	-- A successful GetAsync returning nil means this is a new player, not a load failure.
 	dirty[player] = loaded == nil
+	revisions[player] = 0
 	publishAttributes(player, sessions[player])
 	updateLeaderstats(player, sessions[player])
 end
 
 local function removePlayer(player: Player)
 	DataService.Save(player)
+	local deadline = os.clock() + 25
+	while saving[player] and os.clock() < deadline do
+		task.wait(0.1)
+	end
+	if dirty[player] and sessions[player] then
+		DataService.Save(player)
+	end
 	sessions[player] = nil
 	dirty[player] = nil
 	saving[player] = nil
+	revisions[player] = nil
 end
 
 function DataService.Start()
