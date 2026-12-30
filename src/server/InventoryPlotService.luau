@@ -50,12 +50,14 @@ local function removePlotDisplay(player: Player, index: number)
 	local display = displays:FindFirstChild("Display_Animal_" .. index)
 	if display then display:Destroy() end
 	local children = slots:GetChildren()
-	table.sort(children, function(a, b) return a.Name < b.Name end)
+	table.sort(children, function(a, b)
+		return (tonumber(string.match(a.Name, "%d+")) or 0) < (tonumber(string.match(b.Name, "%d+")) or 0)
+	end)
 	for newIndex, child in ipairs(children) do
+		local oldName = child.Name
+		local model = displays:FindFirstChild("Display_" .. oldName)
 		child.Name = "Animal_" .. newIndex
-		local model = displays:FindFirstChild("Display_" .. child.Name)
-		if model then model:Destroy() end
-		-- Rebuild display on next plot reload; slot data remains authoritative.
+		if model then model.Name = "Display_" .. child.Name end
 	end
 end
 
