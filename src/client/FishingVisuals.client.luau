@@ -4,7 +4,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
-local AnimalModelFactory = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AnimalModelFactory"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AnimalModelFactory = require(Shared:WaitForChild("AnimalModelFactory"))
+local MutationConfig = require(Shared:WaitForChild("MutationConfig"))
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("GameRemotes")
@@ -136,12 +138,12 @@ local function showAttractedAnimal(result: {[string]: any})
 	}
 	local color = rarityColors[tostring(result.Rarity)] or Color3.fromRGB(100, 190, 220)
 	local start = bait.Position - Vector3.new(0, 3, 0)
-	local variant = tostring(result.Variant or "Normal")
-	local variantColor = if variant == "GOLD" then Color3.fromRGB(255, 205, 45)
-		elseif variant == "EMERALD" then Color3.fromRGB(40, 235, 130)
-		else color
-	local sizeMultiplier = if variant == "BIG" then 1.75 else 1
-	local model = AnimalModelFactory.Create(workspace, tostring(result.AnimalId or "UnknownAnimal"), variantColor, start, sizeMultiplier)
+	local mutation = tostring(result.Mutation or "Normal")
+	local size = tostring(result.Size or "Normal")
+	local mutationData = MutationConfig.Mutations[mutation]
+	local mutationColor = if mutationData and mutation ~= "Normal" then mutationData.Color else color
+	local sizeData = MutationConfig.Sizes[size] or MutationConfig.Sizes.Normal
+	local model = AnimalModelFactory.Create(workspace, tostring(result.AnimalId or "UnknownAnimal"), mutationColor, start, sizeData.ModelScale)
 	activeAnimal = model
 
 	local target = root.Position + root.CFrame.LookVector * 3 + Vector3.new(0, 1, 0)
