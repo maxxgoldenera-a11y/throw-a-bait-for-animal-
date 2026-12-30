@@ -20,7 +20,7 @@ local function addPart(model: Model, name: string, size: Vector3, color: Color3,
 end
 
 function AnimalModelFactory.Create(parent: Instance, animalId: string, color: Color3, position: Vector3, sizeMultiplier: number?): Model
-	local scale = math.clamp(sizeMultiplier or 1, 0.75, 2)
+	local scale = math.clamp(sizeMultiplier or 1, 0.65, 4)
 	local model = Instance.new("Model")
 	model.Name = animalId .. "_Preview"
 	model.Parent = parent
