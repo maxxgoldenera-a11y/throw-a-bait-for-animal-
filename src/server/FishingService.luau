@@ -66,6 +66,7 @@ end
 local function handleCast(player: Player, action: any)
 	local now = os.clock()
 	if action == "Start" then
+		if chargeStarted[player] then return end
 		if now - (lastCast[player] or 0) < Config.Fishing.CastCooldown then
 			sendFailure(player, "Tunggu sebentar sebelum melempar lagi.")
 			return
