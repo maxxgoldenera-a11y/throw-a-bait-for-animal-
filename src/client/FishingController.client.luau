@@ -249,6 +249,10 @@ powerSettingsUpdate.OnClientEvent:Connect(function(settings)
 	refreshPowerUI()
 end)
 
+-- Request the saved server settings after listeners are connected.
+-- Invalid/nil settings cause the server to resend current data without modifying it.
+requestPowerSettings:FireServer(nil, nil)
+
 castResult.OnClientEvent:Connect(function(result)
 	waitingForServer = false
 	castButton.Active = true
