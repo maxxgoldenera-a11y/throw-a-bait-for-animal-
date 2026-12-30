@@ -138,15 +138,9 @@ local function loadPlayer(player: Player)
     end
     if player.Parent ~= Players then return end
     if loaded == nil then
-        -- A failed load must not overwrite existing saved progress with defaults.
-        -- Keep the player out of gameplay until a later successful load.
-        if loaded == nil then
-            local data = reconcile(nil)
-            sessions[player] = data
-            publishAttributes(player, data)
-            updateLeaderstats(player, data)
-            player:SetAttribute("DataLoadWarning", true)
-        end
+        -- Do not create a default session after a failed request: that could overwrite saved progress.
+        player:Kick("Data kamu belum berhasil dimuat. Silakan masuk kembali.")
+        return
     else
         local data = reconcile(loaded)
         sessions[player] = data
