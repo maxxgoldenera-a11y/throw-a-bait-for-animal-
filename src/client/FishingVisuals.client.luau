@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
+local AnimalModelFactory = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AnimalModelFactory"))
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("GameRemotes")
@@ -135,20 +136,16 @@ local function showAttractedAnimal(result: {[string]: any})
 	}
 	local color = rarityColors[tostring(result.Rarity)] or Color3.fromRGB(100, 190, 220)
 	local start = bait.Position - Vector3.new(0, 3, 0)
-	local model = Instance.new("Model")
-	model.Name = "LocalCatchPreview"
-	model.Parent = workspace
-
-	local body = makePart(model, "Body", Vector3.new(2.5, 1.5, 3), color, CFrame.new(start))
-	local head = makePart(model, "Head", Vector3.new(1.5, 1.35, 1.35), color:Lerp(Color3.new(1, 1, 1), 0.15), CFrame.new(start + Vector3.new(0, 0.85, -1.55)))
-	makePart(model, "EyeLeft", Vector3.new(0.18, 0.18, 0.12), Color3.new(0.05, 0.05, 0.05), head.CFrame * CFrame.new(-0.38, 0.12, -0.68))
-	makePart(model, "EyeRight", Vector3.new(0.18, 0.18, 0.12), Color3.new(0.05, 0.05, 0.05), head.CFrame * CFrame.new(0.38, 0.12, -0.68))
-	local tail = makePart(model, "Tail", Vector3.new(0.55, 0.55, 1.1), color, CFrame.new(start + Vector3.new(0, 0.1, 1.75)))
-	model.PrimaryPart = body
+	local variant = tostring(result.Variant or "Normal")
+	local variantColor = if variant == "GOLD" then Color3.fromRGB(255, 205, 45)
+		elseif variant == "EMERALD" then Color3.fromRGB(40, 235, 130)
+		else color
+	local sizeMultiplier = if variant == "BIG" then 1.75 else 1
+	local model = AnimalModelFactory.Create(workspace, tostring(result.AnimalId or "UnknownAnimal"), variantColor, start, sizeMultiplier)
 	activeAnimal = model
 
 	local target = root.Position + root.CFrame.LookVector * 3 + Vector3.new(0, 1, 0)
-	local offset = target - body.Position
+	local offset = target - model:GetPivot().Position
 	local duration = 1.15
 	for _, part in ipairs(model:GetChildren()) do
 		if part:IsA("BasePart") then
