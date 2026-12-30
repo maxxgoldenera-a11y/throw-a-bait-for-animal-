@@ -5,10 +5,12 @@ local player = Players.LocalPlayer
 local GameData = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameData"))
 local remotes = ReplicatedStorage:WaitForChild("GameRemotes")
 local requestEquip = remotes:WaitForChild("RequestEquipAura") :: RemoteEvent
+local requestBuy = remotes:WaitForChild("RequestBuyAura") :: RemoteEvent
 local requestData = remotes:WaitForChild("RequestAuraData") :: RemoteEvent
 local auraUpdate = remotes:WaitForChild("AuraUpdate") :: RemoteEvent
 local owned: {[string]: boolean} = {}
 local equipped = ""
+local cash = 0
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "AuraMenuUI"
@@ -57,9 +59,9 @@ heading.BackgroundTransparency = 1
 heading.Position = UDim2.fromOffset(14, 8)
 heading.Size = UDim2.new(1, -60, 0, 32)
 heading.Font = Enum.Font.GothamBlack
-heading.Text = "AURA COLLECTION"
+heading.Text = "AURA COLLECTION & SHOP"
 heading.TextColor3 = Color3.new(1, 1, 1)
-heading.TextSize = 19
+heading.TextSize = 17
 heading.TextXAlignment = Enum.TextXAlignment.Left
 heading.Parent = panel
 
@@ -80,9 +82,9 @@ status.BackgroundTransparency = 1
 status.Position = UDim2.fromOffset(14, 42)
 status.Size = UDim2.new(1, -28, 0, 28)
 status.Font = Enum.Font.GothamBold
-status.Text = "Pilih aura yang kamu miliki."
+status.Text = "Dapatkan Aura dari hasil tangkapan atau beli di sini."
 status.TextColor3 = Color3.fromRGB(195, 205, 220)
-status.TextSize = 12
+status.TextSize = 11
 status.TextXAlignment = Enum.TextXAlignment.Left
 status.Parent = panel
 
@@ -108,83 +110,83 @@ layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
 
 local function render()
- for _, child in ipairs(list:GetChildren()) do
-  if child:IsA("Frame") then child:Destroy() end
- end
- for index, aura in ipairs(GameData.Auras) do
-  local isOwned = owned[aura.Id] == true
-  local isEquipped = equipped == aura.Id
-  local card = Instance.new("Frame")
-  card.LayoutOrder = index
-  card.Size = UDim2.new(1, -4, 0, 94)
-  card.BackgroundColor3 = Color3.fromRGB(39, 44, 58)
-  card.BorderSizePixel = 0
-  card.Parent = list
-  Instance.new("UICorner", card).CornerRadius = UDim.new(0, 9)
-  local cardStroke = Instance.new("UIStroke")
-  cardStroke.Color = aura.Color
-  cardStroke.Thickness = 2
-  cardStroke.Transparency = if isOwned then 0.1 else 0.65
-  cardStroke.Parent = card
+	for _, child in ipairs(list:GetChildren()) do
+		if child:IsA("Frame") then child:Destroy() end
+	end
+	for index, aura in ipairs(GameData.Auras) do
+		local isOwned = owned[aura.Id] == true
+		local isEquipped = equipped == aura.Id
+		local card = Instance.new("Frame")
+		card.LayoutOrder = index
+		card.Size = UDim2.new(1, -4, 0, 94)
+		card.BackgroundColor3 = Color3.fromRGB(39, 44, 58)
+		card.BorderSizePixel = 0
+		card.Parent = list
+		Instance.new("UICorner", card).CornerRadius = UDim.new(0, 9)
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = aura.Color
+		stroke.Thickness = 2
+		stroke.Transparency = if isOwned then 0.1 else 0.65
+		stroke.Parent = card
 
-  local name = Instance.new("TextLabel")
-  name.BackgroundTransparency = 1
-  name.Position = UDim2.fromOffset(10, 6)
-  name.Size = UDim2.new(1, -118, 0, 23)
-  name.Font = Enum.Font.GothamBlack
-  name.Text = aura.Name .. (if isEquipped then "  •  EQUIPPED" else "")
-  name.TextColor3 = if isOwned then aura.Color else Color3.fromRGB(130, 135, 145)
-  name.TextSize = 14
-  name.TextXAlignment = Enum.TextXAlignment.Left
-  name.Parent = card
+		local name = Instance.new("TextLabel")
+		name.BackgroundTransparency = 1
+		name.Position = UDim2.fromOffset(10, 6)
+		name.Size = UDim2.new(1, -118, 0, 23)
+		name.Font = Enum.Font.GothamBlack
+		name.Text = aura.Name .. (if isEquipped then "  •  EQUIPPED" else "")
+		name.TextColor3 = if isOwned then aura.Color else Color3.fromRGB(150, 155, 165)
+		name.TextSize = 14
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.Parent = card
 
-  local stats = Instance.new("TextLabel")
-  stats.BackgroundTransparency = 1
-  stats.Position = UDim2.fromOffset(10, 33)
-  stats.Size = UDim2.new(1, -118, 0, 48)
-  stats.Font = Enum.Font.Gotham
-  stats.Text = string.format("%s  •  Luck +%d%%\nReel +%d%%  •  XP +%d%%  •  Cash +%d%%",
-   aura.Rarity, math.floor(aura.Luck * 100), math.floor(aura.ReelSpeed * 100),
-   math.floor(aura.XPBonus * 100), math.floor(aura.CashBonus * 100))
-  stats.TextColor3 = Color3.fromRGB(205, 210, 220)
-  stats.TextSize = 10
-  stats.TextXAlignment = Enum.TextXAlignment.Left
-  stats.TextYAlignment = Enum.TextYAlignment.Center
-  stats.Parent = card
+		local stats = Instance.new("TextLabel")
+		stats.BackgroundTransparency = 1
+		stats.Position = UDim2.fromOffset(10, 33)
+		stats.Size = UDim2.new(1, -118, 0, 48)
+		stats.Font = Enum.Font.Gotham
+		stats.Text = string.format("%s  •  Luck +%d%%\nReel +%d%%  •  XP +%d%%  •  Cash +%d%%",
+			aura.Rarity, math.floor(aura.Luck * 100), math.floor(aura.ReelSpeed * 100),
+			math.floor(aura.XPBonus * 100), math.floor(aura.CashBonus * 100))
+		stats.TextColor3 = Color3.fromRGB(205, 210, 220)
+		stats.TextSize = 10
+		stats.TextXAlignment = Enum.TextXAlignment.Left
+		stats.TextYAlignment = Enum.TextYAlignment.Center
+		stats.Parent = card
 
-  local button = Instance.new("TextButton")
-  button.AnchorPoint = Vector2.new(1, 0.5)
-  button.Position = UDim2.new(1, -8, 0.5, 0)
-  button.Size = UDim2.fromOffset(94, 34)
-  button.BackgroundColor3 = if isEquipped then Color3.fromRGB(70, 150, 95) else Color3.fromRGB(70, 100, 160)
-  button.BorderSizePixel = 0
-  button.Font = Enum.Font.GothamBlack
-  button.Text = if isEquipped then "ACTIVE" elseif isOwned then "EQUIP" else "LOCKED"
-  button.TextColor3 = Color3.new(1, 1, 1)
-  button.TextSize = 11
-  button.Parent = card
-  Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
-  button.Active = isOwned and not isEquipped
-  button.AutoButtonColor = button.Active
-  if button.Active then
-   button.Activated:Connect(function() requestEquip:FireServer(aura.Id) end)
-  end
- end
+		local button = Instance.new("TextButton")
+		button.AnchorPoint = Vector2.new(1, 0.5)
+		button.Position = UDim2.new(1, -8, 0.5, 0)
+		button.Size = UDim2.fromOffset(94, 34)
+		button.BackgroundColor3 = if isEquipped then Color3.fromRGB(70, 150, 95) elseif isOwned then Color3.fromRGB(70, 100, 160) else Color3.fromRGB(175, 125, 55)
+		button.BorderSizePixel = 0
+		button.Font = Enum.Font.GothamBlack
+		button.Text = if isEquipped then "ACTIVE" elseif isOwned then "EQUIP" else "$" .. tostring(aura.Price or 0)
+		button.TextColor3 = Color3.new(1, 1, 1)
+		button.TextSize = 11
+		button.Parent = card
+		Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
+		button.Active = not isEquipped and (isOwned or cash >= (aura.Price or 0))
+		button.AutoButtonColor = button.Active
+		if button.Active then
+			button.Activated:Connect(function()
+				if isOwned then requestEquip:FireServer(aura.Id) else requestBuy:FireServer(aura.Id) end
+			end)
+		end
+	end
 end
 
 open.Activated:Connect(function()
- panel.Visible = not panel.Visible
- if panel.Visible then requestData:FireServer() end
+	panel.Visible = not panel.Visible
+	if panel.Visible then requestData:FireServer() end
 end)
 close.Activated:Connect(function() panel.Visible = false end)
 auraUpdate.OnClientEvent:Connect(function(data)
- if type(data) ~= "table" then return end
- if type(data.Owned) == "table" then owned = data.Owned end
- if type(data.Equipped) == "string" then equipped = data.Equipped end
- if type(data.Message) == "string" then status.Text = data.Message
- else
-  local aura = GameData.GetAura(equipped)
-  status.Text = "Aura aktif: " .. (aura and aura.Name or "None")
- end
- render()
+	if type(data) ~= "table" then return end
+	if type(data.Owned) == "table" then owned = data.Owned end
+	if type(data.Equipped) == "string" then equipped = data.Equipped end
+	if type(data.Cash) == "number" then cash = data.Cash end
+	if type(data.Message) == "string" then status.Text = data.Message
+	else status.Text = "Cash: $" .. tostring(cash) .. " • Dapatkan Aura dari catch atau shop." end
+	render()
 end)
