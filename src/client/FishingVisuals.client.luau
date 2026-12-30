@@ -50,6 +50,38 @@ local function getRodTip(): Attachment?
 	return nil
 end
 
+local function playThrowAnimation()
+	local character = player.Character
+	if not character then return end
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	if not torso then return end
+
+	local shoulder = torso:FindFirstChild("RightShoulder") or torso:FindFirstChild("Right Shoulder")
+	if not shoulder or not shoulder:IsA("Motor6D") then return end
+
+	local original = shoulder.Transform
+	local windup = original * CFrame.Angles(math.rad(-48), 0, math.rad(18))
+	local followThrough = original * CFrame.Angles(math.rad(22), 0, math.rad(-10))
+	local raise = TweenService:Create(shoulder, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Transform = windup,
+	})
+	local release = TweenService:Create(shoulder, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Transform = followThrough,
+	})
+	local reset = TweenService:Create(shoulder, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+		Transform = original,
+	})
+
+	raise:Play()
+	raise.Completed:Once(function()
+		if not shoulder.Parent then return end
+		release:Play()
+		release.Completed:Once(function()
+			if shoulder.Parent then reset:Play() end
+		end)
+	end)
+end
+
 local function showCast(distance: number)
 	clearCast()
 	local character = player.Character
@@ -141,6 +173,7 @@ end
 castResult.OnClientEvent:Connect(function(result)
 	if type(result) ~= "table" then return end
 	if result.Success then
+		playThrowAnimation()
 		showCast(tonumber(result.Distance) or 50)
 	else
 		clearCast()
