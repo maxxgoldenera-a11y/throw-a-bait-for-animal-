@@ -4,7 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 
 local Remotes = require(Shared:WaitForChild("Remotes"))
-Remotes.Init()
+Remotes.Initialize()
 
 local ServerFolder = script.Parent
 local DataService = require(ServerFolder:WaitForChild("DataService"))
