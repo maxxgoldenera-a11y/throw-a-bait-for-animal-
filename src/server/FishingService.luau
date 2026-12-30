@@ -26,20 +26,32 @@ local function getEquippedBonuses(data: {[string]: any})
 	return rod, bait, aura, luckBonus
 end
 
+-- Select one animal proportionally to its adjusted 1-in-N odds.
+-- Every animal remains eligible, and table order does not create a rarity/tie bias.
 local function chooseAnimal(biomeId: string, luck: number)
 	local candidates = GameData.GetAnimalsForBiome(biomeId)
-	local selected = nil
-	local selectedOrder = 0
+	if #candidates == 0 then return nil end
+
+	local totalWeight = 0
 	for _, animal in ipairs(candidates) do
-		local success = RarityConfig.RollOdds(animal.Odds, luck, rng)
-		local order = GameData.GetRarityOrder(animal.Rarity)
-		if success and order > selectedOrder then selected = animal; selectedOrder = order end
+		local adjustedOdds = RarityConfig.GetAdjustedOdds(animal.Odds, luck)
+		totalWeight += 1 / adjustedOdds
 	end
-	if selected then return selected end
-	local fallback = candidates[1]
+	if totalWeight <= 0 then return nil end
+
+	local roll = rng:NextNumber(0, totalWeight)
+	local cumulativeWeight = 0
+	local fallback = candidates[#candidates]
+
 	for _, animal in ipairs(candidates) do
-		if GameData.GetRarityOrder(animal.Rarity) < GameData.GetRarityOrder(fallback.Rarity) then fallback = animal end
+		local adjustedOdds = RarityConfig.GetAdjustedOdds(animal.Odds, luck)
+		cumulativeWeight += 1 / adjustedOdds
+		if roll < cumulativeWeight then
+			return animal
+		end
 	end
+
+	-- Protect against floating-point edge cases at the upper end of the roll.
 	return fallback
 end
 
