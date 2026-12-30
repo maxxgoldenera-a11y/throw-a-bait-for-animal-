@@ -159,11 +159,14 @@ end)
 
 catchReveal.OnClientEvent:Connect(function(result)
 	if type(result) ~= "table" then return end
-	local variant = if result.Variant == "Normal" then "" else (" [" .. tostring(result.Variant) .. "]")
+	local tags = {}
+	if result.Mutation and result.Mutation ~= "Normal" then table.insert(tags, tostring(result.Mutation)) end
+	if result.Size and result.Size ~= "Normal" then table.insert(tags, tostring(result.Size)) end
+	local modifiers = if #tags > 0 then " [" .. table.concat(tags, " + ") .. "]" else ""
 	powerText.Text = string.format(
 		"%s%s • %s • $%s/s",
 		tostring(result.Name),
-		variant,
+		modifiers,
 		tostring(result.Rarity),
 		tostring(result.ValuePerSecond)
 	)
