@@ -113,7 +113,6 @@ end
 local function releaseCharge()
 	if not charging then return end
 	charging = false
-	local charge = math.clamp((os.clock() - chargeStarted) / chargeDuration, 0, 1)
 	fill.Size = UDim2.new(1, 0, 0, 0)
 	powerText.Text = "Melempar..."
 	castButton.Text = "CASTING..."
