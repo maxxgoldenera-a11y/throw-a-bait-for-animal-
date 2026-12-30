@@ -45,6 +45,7 @@ local REMOTE_NAMES = {
 	-- Collection / index
 	"CollectionUpdate",
 	"IndexUpdate",
+	"RequestCollectionData",
 
 	-- Shop / gacha
 	"RequestBuyShopItem",
