@@ -105,6 +105,7 @@ local function beginCharge()
 	if charging or waitingForServer then return end
 	charging = true
 	chargeStarted = os.clock()
+	requestCast:FireServer("Start")
 	powerText.Text = "Sedang mengisi..."
 	castButton.Text = "LEPAS UNTUK MELEMPAR"
 end
@@ -119,7 +120,7 @@ local function releaseCharge()
 	castButton.Active = false
 	castButton.AutoButtonColor = false
 	waitingForServer = true
-	requestCast:FireServer(charge)
+	requestCast:FireServer("Release")
 end
 
 castButton.InputBegan:Connect(function(input)
