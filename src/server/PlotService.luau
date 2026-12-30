@@ -248,9 +248,12 @@ local function startPassiveIncome(player: Player)
 				end
 			end
 			if incomePerSecond > 0 then
+				local aura = GameData.GetAura(data.Aura)
+				local multiplier = 1 + (aura and aura.CashBonus or 0)
+				local earned = math.floor(incomePerSecond * multiplier)
 				DataService.Update(player, function(currentData)
-					currentData.Cash += incomePerSecond
-					currentData.TotalMoneyEarned = (currentData.TotalMoneyEarned or 0) + incomePerSecond
+					currentData.Cash += earned
+					currentData.TotalMoneyEarned = (currentData.TotalMoneyEarned or 0) + earned
 				end)
 			end
 		end
