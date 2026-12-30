@@ -13,6 +13,8 @@ local function applyEffect(player: Player)
  if not data or not character then return end
  local old = character:FindFirstChild("EquippedAuraEffect")
  if old then old:Destroy() end
+ local oldAttachment = character:FindFirstChild("AuraAttachment", true)
+ if oldAttachment then oldAttachment:Destroy() end
  local aura = GameData.GetAura(data.Aura)
  local root = character:FindFirstChild("HumanoidRootPart")
  if not aura or not root or not root:IsA("BasePart") then return end
@@ -22,7 +24,6 @@ local function applyEffect(player: Player)
  local attachment = Instance.new("Attachment")
  attachment.Position = Vector3.new(0, -0.4, 0)
  attachment.Parent = root
- attachment.Parent = folder
  local highlight = Instance.new("Highlight")
  highlight.Adornee = character
  highlight.FillColor = aura.Color
@@ -90,6 +91,7 @@ end
 
 function AuraService.Start()
  Remotes.Get("RequestEquipAura").OnServerEvent:Connect(equipAura)
+ Remotes.Get("RequestAuraData").OnServerEvent:Connect(function(player) sendUpdate(player) end)
  Players.PlayerAdded:Connect(setupPlayer)
  for _, player in ipairs(Players:GetPlayers()) do setupPlayer(player) end
 end
