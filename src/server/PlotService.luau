@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local GameData = require(Shared:WaitForChild("GameData"))
+local MutationConfig = require(Shared:WaitForChild("MutationConfig"))
 local AnimalModelFactory = require(Shared:WaitForChild("AnimalModelFactory"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -24,18 +25,12 @@ local function getRoot(): Folder
 	return root
 end
 
-local function getAnimalColor(animalId: string, variant: string): Color3
+local function getAnimalColor(animalId: string, mutation: string): Color3
 	local animal = GameData.GetAnimal(animalId)
 	local rarity = if animal then GameData.RarityConfig[animal.Rarity] else nil
 	local baseColor = if rarity then rarity.Color else Color3.fromRGB(100, 190, 220)
-	if variant == "GOLD" then
-		return Color3.fromRGB(255, 205, 45)
-	elseif variant == "EMERALD" then
-		return Color3.fromRGB(40, 235, 130)
-	elseif variant == "BIG" then
-		return Color3.fromRGB(255, 145, 65)
-	end
-	return baseColor
+	local mutationData = MutationConfig.Mutations[mutation]
+	return if mutationData and mutation ~= "Normal" then mutationData.Color else baseColor
 end
 
 local function displayAnimal(plot: Model, slot: StringValue, slotIndex: number)
@@ -45,7 +40,8 @@ local function displayAnimal(plot: Model, slot: StringValue, slotIndex: number)
 	local animal = GameData.GetAnimal(animalId)
 	if not animal then return end
 
-	local variant = tostring(slot:GetAttribute("Variant") or "Normal")
+	local mutation = tostring(slot:GetAttribute("Mutation") or "Normal")
+	local size = tostring(slot:GetAttribute("Size") or "Normal")
 	local base = plot:FindFirstChild("Base")
 	if not base or not base:IsA("BasePart") then return end
 
@@ -58,11 +54,13 @@ local function displayAnimal(plot: Model, slot: StringValue, slotIndex: number)
 		base.Size.Y / 2 + 2.1,
 		(row - 1) * spacingZ + 2
 	)
-	local scale = if variant == "BIG" then 1.75 else 1
-	local model = AnimalModelFactory.Create(displays, animalId, getAnimalColor(animalId, variant), position, scale)
+	local sizeData = MutationConfig.Sizes[size] or MutationConfig.Sizes.Normal
+	local scale = sizeData.ModelScale
+	local model = AnimalModelFactory.Create(displays, animalId, getAnimalColor(animalId, mutation), position, scale)
 	model.Name = "Display_" .. slot.Name
 	model:SetAttribute("AnimalId", animalId)
-	model:SetAttribute("Variant", variant)
+	model:SetAttribute("Mutation", mutation)
+	model:SetAttribute("Size", size)
 	model:SetAttribute("ValuePerSecond", tonumber(slot:GetAttribute("ValuePerSecond")) or animal.ValuePerSecond)
 
 	local outline = Instance.new("Highlight")
@@ -91,7 +89,10 @@ local function displayAnimal(plot: Model, slot: StringValue, slotIndex: number)
 		label.TextStrokeTransparency = 0.45
 		label.Font = Enum.Font.GothamBold
 		label.TextScaled = true
-		label.Text = animal.Name .. (if variant ~= "Normal" then " [" .. variant .. "]" else "")
+		local tags = {}
+		if mutation ~= "Normal" then table.insert(tags, mutation) end
+		if size ~= "Normal" then table.insert(tags, size) end
+		label.Text = animal.Name .. (if #tags > 0 then " [" .. table.concat(tags, " + ") .. "]" else "")
 		label.Parent = info
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 7)
@@ -151,13 +152,14 @@ local function createPlot(player: Player, index: number): Model
 	return model
 end
 
-local function addSlotRecord(plot: Model, animalId: string, variant: string, valuePerSecond: number)
+local function addSlotRecord(plot: Model, animalId: string, mutation: string, size: string, valuePerSecond: number)
 	local slots = plot:FindFirstChild("AnimalSlots") :: Folder
 	local slot = Instance.new("StringValue")
 	local index = #slots:GetChildren() + 1
 	slot.Name = "Animal_" .. tostring(index)
 	slot.Value = animalId
-	slot:SetAttribute("Variant", variant)
+	slot:SetAttribute("Mutation", mutation)
+	slot:SetAttribute("Size", size)
 	slot:SetAttribute("ValuePerSecond", valuePerSecond)
 	slot.Parent = slots
 	displayAnimal(plot, slot, index)
@@ -180,10 +182,11 @@ local function allocate(player: Player)
 				elseif type(entry) == "table" then entry.AnimalId
 				else nil
 			if type(animalId) == "string" then
-				local variant = if type(entry) == "table" then tostring(entry.Variant or "Normal") else "Normal"
+				local mutation = if type(entry) == "table" then tostring(entry.Mutation or "Normal") else "Normal"
+				local size = if type(entry) == "table" then tostring(entry.Size or "Normal") else "Normal"
 				local value = if type(entry) == "table" then tonumber(entry.ValuePerSecond) or 0
 					else (GameData.GetAnimal(animalId) and GameData.GetAnimal(animalId).ValuePerSecond or 0)
-				addSlotRecord(plot, animalId, variant, value)
+				addSlotRecord(plot, animalId, mutation, size, value)
 			end
 		end
 	end
@@ -207,25 +210,27 @@ function PlotService.GetFreeSlots(player: Player): number
 	return math.max(0, data.PlotSlots - used)
 end
 
-function PlotService.AddAnimal(player: Player, animalId: string, variant: string?, valuePerSecond: number?): boolean
+function PlotService.AddAnimal(player: Player, animalId: string, mutation: string?, size: string?, valuePerSecond: number?): boolean
 	local data = DataService.Get(player)
 	local plot = plots[player]
 	if not data or not plot or PlotService.GetFreeSlots(player) <= 0 then return false end
 	local animal = GameData.GetAnimal(animalId)
 	if not animal then return false end
 
-	local safeVariant = variant or "Normal"
+	local safeMutation = if MutationConfig.Mutations[mutation or "Normal"] then (mutation or "Normal") else "Normal"
+	local safeSize = if MutationConfig.Sizes[size or "Normal"] then (size or "Normal") else "Normal"
 	local safeValue = valuePerSecond or animal.ValuePerSecond
 	local added = DataService.Update(player, function(current)
 		table.insert(current.Collection, {
 			AnimalId = animalId,
-			Variant = safeVariant,
+			Mutation = safeMutation,
+			Size = safeSize,
 			ValuePerSecond = safeValue,
 		})
 	end)
 	if not added then return false end
 
-	addSlotRecord(plot, animalId, safeVariant, safeValue)
+	addSlotRecord(plot, animalId, safeMutation, safeSize, safeValue)
 	Remotes.Get("PlotUpdate"):FireClient(player, {
 		Used = #plot.AnimalSlots:GetChildren(),
 		Capacity = data.PlotSlots,
@@ -248,7 +253,7 @@ local function startPassiveIncome(player: Player)
 				end
 			end
 			if incomePerSecond > 0 then
-				-- Animal CPS is determined by its base CPS and stored Variant multiplier only.
+				-- Animal CPS is determined by base CPS and stored Mutation/Size multipliers only.
 				-- Aura bonuses must never modify passive animal income.
 				local earned = math.floor(incomePerSecond)
 				DataService.Update(player, function(currentData)
