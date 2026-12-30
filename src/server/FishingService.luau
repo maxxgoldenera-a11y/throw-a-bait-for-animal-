@@ -102,7 +102,9 @@ local function handleCast(player: Player, action: any)
 		return
 	end
 
-	local charge = math.clamp((now - startedAt) / Config.Throw.MaxChargeSeconds, 0, 1)
+	local _, _, equippedAura = getEquippedBonuses(data)
+	local reelMultiplier = 1 + (equippedAura and equippedAura.ReelSpeed or 0)
+	local charge = math.clamp(((now - startedAt) * reelMultiplier) / Config.Throw.MaxChargeSeconds, 0, 1)
 	local chargeMultiplier = GameData.Throw.MinChargeMultiplier
 		+ (GameData.Throw.MaxChargeMultiplier - GameData.Throw.MinChargeMultiplier) * charge
 
