@@ -11,10 +11,12 @@ local DataService = require(ServerFolder:WaitForChild("DataService"))
 local MapBuilder = require(ServerFolder:WaitForChild("MapBuilder"))
 local PlotService = require(ServerFolder:WaitForChild("PlotService"))
 local TrainingService = require(ServerFolder:WaitForChild("TrainingService"))
+local FishingService = require(ServerFolder:WaitForChild("FishingService"))
 
 MapBuilder.Build()
 DataService.Start()
 PlotService.Start()
 TrainingService.Start()
+FishingService.Start()
 
 print("[Throw A Bait For Animal] MVP server systems initialized.")
