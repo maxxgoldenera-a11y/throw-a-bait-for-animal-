@@ -167,6 +167,7 @@ local function handleCast(player: Player, action: any)
 		end
 		current.Index[animal.Id] = true
 	end)
+	sendCollectionData(player)
 
 	Remotes.Get("CastResult"):FireClient(player, {
 		Success = true,
@@ -187,8 +188,16 @@ local function handleCast(player: Player, action: any)
 	})
 end
 
+local function sendCollectionData(player: Player)
+	local data = DataService.Get(player)
+	if not data then return end
+	Remotes.Get("CollectionUpdate"):FireClient(player, data.Collection)
+	Remotes.Get("IndexUpdate"):FireClient(player, data.Index)
+end
+
 function FishingService.Start()
 	Remotes.Get("RequestCast").OnServerEvent:Connect(handleCast)
+	Remotes.Get("RequestCollectionData").OnServerEvent:Connect(sendCollectionData)
 
 	Players.PlayerRemoving:Connect(function(player)
 		lastCast[player] = nil
