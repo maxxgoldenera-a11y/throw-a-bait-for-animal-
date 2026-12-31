@@ -49,6 +49,7 @@ local function makeDefaultData(): PlayerData
 		Inventory = {},
 		Collection = {},
 		Index = {},
+		DeliveredLimitedPurchases = {},
 		OwnedSkins = {Default = true},
 		Skin = "Default",
 		TotalCatches = 0,
@@ -88,6 +89,7 @@ local function reconcile(raw: any): (PlayerData, boolean)
 	if type(result.Inventory) ~= "table" then result.Inventory = {} end
 	if type(result.Collection) ~= "table" then result.Collection = {} end
 	if type(result.Index) ~= "table" then result.Index = {} end
+	if type(result.DeliveredLimitedPurchases) ~= "table" then result.DeliveredLimitedPurchases = {} end
 
 	-- Schema v2 migrates the legacy Variant field into independent Mutation and Size.
 	-- Existing ValuePerSecond is preserved exactly to prevent a silent economy nerf.
