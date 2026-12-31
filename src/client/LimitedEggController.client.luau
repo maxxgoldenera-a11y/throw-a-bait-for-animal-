@@ -183,6 +183,7 @@ recipientList.Size = UDim2.new(1, -20, 1, -55)
 recipientList.BackgroundColor3 = Color3.fromRGB(21, 24, 33)
 recipientList.BorderSizePixel = 0
 recipientList.ScrollBarThickness = 4
+recipientList.ZIndex = 6
 recipientList.AutomaticCanvasSize = Enum.AutomaticSize.Y
 recipientList.CanvasSize = UDim2.fromOffset(0, 0)
 recipientList.ZIndex = 6
