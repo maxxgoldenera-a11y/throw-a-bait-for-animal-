@@ -187,7 +187,10 @@ local function processReceipt(receiptInfo)
 	if receipt.PurchaseId ~= purchaseId
 		or receipt.ProductId ~= receiptInfo.ProductId
 		or receipt.AnimalId ~= product.AnimalId
-		or type(receipt.RecipientUserId) ~= "number" then
+		or receipt.BuyerUserId ~= receiptInfo.PlayerId
+		or type(receipt.RecipientUserId) ~= "number"
+		or receipt.RecipientUserId <= 0
+		or receipt.RecipientUserId % 1 ~= 0 then
 		warn("[LimitedPurchase] Durable receipt record mismatch", purchaseId)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
