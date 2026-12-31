@@ -200,12 +200,12 @@ GameData.Animals = {
 	{ Id = "PrimordialLeviathan", Name = "Primordial Leviathan", Biome = "AncientAbyss", Rarity = "Apex", Odds = 10000, ValuePerSecond = 2000 },
 
 	-- Limited Egg exclusives. The dedicated biome key keeps these out of normal fishing pools.
-	{ Id = "MoonlitKitsune", Name = "Moonlit Kitsune", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 2500 },
-	{ Id = "CrystalGriffin", Name = "Crystal Griffin", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 5000 },
-	{ Id = "CelestialPhoenix", Name = "Celestial Phoenix", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 10000 },
-	{ Id = "AstralLeviathan", Name = "Astral Leviathan", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 25000 },
-	{ Id = "EternalDragon", Name = "Eternal Dragon", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 60000 },
-	{ Id = "VoidSeraph", Name = "Void Seraph", Biome = "LimitedEgg", Rarity = "Exclusive", Odds = 0, ValuePerSecond = 150000 },
+	{ Id = "MoonlitKitsune", Name = "Moonlit Kitsune", Biome = "LimitedEgg", Rarity = "Exclusive", ShopTier = 1, Odds = 0, ValuePerSecond = 2500 },
+	{ Id = "CrystalGriffin", Name = "Crystal Griffin", Biome = "LimitedEgg", Rarity = "Exclusive", ShopTier = 2, Odds = 0, ValuePerSecond = 5000 },
+	{ Id = "CelestialPhoenix", Name = "Celestial Phoenix", Biome = "LimitedEgg", Rarity = "Exclusive", ShopTier = 3, Odds = 0, ValuePerSecond = 10000 },
+	{ Id = "AstralLeviathan", Name = "Astral Leviathan", Biome = "LimitedEgg", Rarity = "Exclusive", ShopTier = 4, Odds = 0, ValuePerSecond = 25000 },
+	{ Id = "EternalDragon", Name = "Eternal Dragon", Biome = "LimitedEgg", Rarity = "Exclusive", ShopTier = 5, Odds = 0, ValuePerSecond = 60000 },
+	{ Id = "VoidSeraph", Name = "Void Seraph", Biome = "LimitedEgg", Rarity = "Exclusive", ShopTier = 6, Odds = 0, ValuePerSecond = 150000 },
 }
 
 GameData.TrainingBars = {
