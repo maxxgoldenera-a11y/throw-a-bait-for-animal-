@@ -181,9 +181,9 @@ local function render()
 		detail.TextXAlignment = Enum.TextXAlignment.Left
 		detail.TextYAlignment = Enum.TextYAlignment.Top
 		if category == "Rod" then
-			detail.Text = string.format("%s • Power +%d • Luck +%d%% • Reel x%.2f", item.Rarity, item.PowerBonus, math.floor(item.LuckBonus * 100), item.ReelSpeed)
+			detail.Text = string.format("%s • Power +%d • Luck +%d%% • Reel x%.2f • Odds %s", item.Rarity, item.PowerBonus, math.floor(item.LuckBonus * 100), item.ReelSpeed, tostring(item.Odds))
 		else
-			detail.Text = string.format("%s • Luck +%d%% • Catch +%d%%", item.Rarity, math.floor(item.LuckBonus * 100), math.floor(item.CatchBonus * 100))
+			detail.Text = string.format("%s • Luck +%d%% • Catch +%d%% • Odds %s", item.Rarity, math.floor(item.LuckBonus * 100), math.floor(item.CatchBonus * 100), tostring(item.Odds))
 		end
 		detail.Parent = card
 		local action = Instance.new("TextButton")
