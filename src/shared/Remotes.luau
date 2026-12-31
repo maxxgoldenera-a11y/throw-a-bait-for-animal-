@@ -57,6 +57,10 @@ local REMOTE_NAMES = {
 	"RequestBuyShopItem",
 	"RequestGacha",
 	"GachaResult",
+	"RequestLimitedPurchase",
+	"RequestGiftRecipients",
+	"LimitedPurchasePrompt",
+	"LimitedPurchaseStatus",
 
 	-- Events
 	"RequestDailyReward",
