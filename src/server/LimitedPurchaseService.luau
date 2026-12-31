@@ -15,6 +15,8 @@ local DataService = require(script.Parent:WaitForChild("DataService"))
 local Service = {}
 local intentStore = DataStoreService:GetDataStore("LimitedPurchaseIntents_v1")
 local inboxStore = DataStoreService:GetDataStore("LimitedGiftInbox_v1")
+-- Permanent receipt index: unlike the per-buyer intent, this is never replaced by a later purchase.
+local receiptStore = DataStoreService:GetDataStore("LimitedPurchaseReceipts_v1")
 local requestBusy: {[Player]: boolean} = {}
 local deliveryBusy: {[Player]: boolean} = {}
 
@@ -133,53 +135,89 @@ end
 local function processReceipt(receiptInfo)
 	local product = PurchaseConfig.GetByProductId(receiptInfo.ProductId)
 	if not product then
-		-- Unknown or not-yet-enabled products must never be acknowledged as granted.
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 
-	local buyerId = receiptInfo.PlayerId
-	local intentOk, intent = pcall(function()
-		return intentStore:GetAsync(intentKey(buyerId))
+	local purchaseId = tostring(receiptInfo.PurchaseId)
+	local receiptKey = "purchase_" .. purchaseId
+
+	-- First resolve an already-recorded receipt. This remains valid even after
+	-- the buyer has started and completed a later transaction.
+	local receiptOk, receipt = pcall(function()
+		return receiptStore:GetAsync(receiptKey)
 	end)
-	if not intentOk or type(intent) ~= "table"
-		or intent.ProductId ~= receiptInfo.ProductId
-		or intent.AnimalId ~= product.AnimalId
-		or type(intent.RecipientUserId) ~= "number" then
-		warn("[LimitedPurchase] Missing or mismatched purchase intent for receipt", receiptInfo.PurchaseId)
+	if not receiptOk then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 
-	local receiptIntentOk, receiptIntent = pcall(function()
-		return intentStore:UpdateAsync(intentKey(buyerId), function(old)
-			if type(old) ~= "table" or old.ProductId ~= receiptInfo.ProductId
-				or old.RecipientUserId ~= intent.RecipientUserId then
-				return old
+	if type(receipt) ~= "table" then
+		local buyerId = receiptInfo.PlayerId
+		local intentOk, intent = pcall(function()
+			return intentStore:GetAsync(intentKey(buyerId))
+		end)
+		if not intentOk or type(intent) ~= "table"
+			or intent.ProductId ~= receiptInfo.ProductId
+			or intent.AnimalId ~= product.AnimalId
+			or type(intent.RecipientUserId) ~= "number" then
+			warn("[LimitedPurchase] Missing or mismatched purchase intent for receipt", purchaseId)
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+
+		local candidate = {
+			PurchaseId = purchaseId,
+			ProductId = product.ProductId,
+			AnimalId = product.AnimalId,
+			BuyerUserId = buyerId,
+			RecipientUserId = intent.RecipientUserId,
+			CreatedAt = os.time(),
+		}
+		local savedReceipt, storedReceipt = pcall(function()
+			return receiptStore:UpdateAsync(receiptKey, function(old)
+				if type(old) == "table" then return old end
+				return candidate
+			end)
+		end)
+		if not savedReceipt or type(storedReceipt) ~= "table" then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		receipt = storedReceipt
+	end
+
+	-- Refuse to route a receipt if its durable record does not match this product.
+	if receipt.PurchaseId ~= purchaseId
+		or receipt.ProductId ~= receiptInfo.ProductId
+		or receipt.AnimalId ~= product.AnimalId
+		or type(receipt.RecipientUserId) ~= "number" then
+		warn("[LimitedPurchase] Durable receipt record mismatch", purchaseId)
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+
+	-- The durable receipt record is now the source of truth. Mark the current
+	-- intent when it still belongs to this receipt, but do not depend on that
+	-- mutable intent for future retries.
+	pcall(function()
+		intentStore:UpdateAsync(intentKey(receipt.BuyerUserId), function(old)
+			if type(old) == "table" and old.ProductId == receipt.ProductId
+				and old.RecipientUserId == receipt.RecipientUserId
+				and old.ReceiptPurchaseId == nil then
+				old.ReceiptPurchaseId = purchaseId
 			end
-			if old.ReceiptPurchaseId and old.ReceiptPurchaseId ~= tostring(receiptInfo.PurchaseId) then
-				return old
-			end
-			old.ReceiptPurchaseId = tostring(receiptInfo.PurchaseId)
 			return old
 		end)
 	end)
-	if not receiptIntentOk or type(receiptIntent) ~= "table"
-		or receiptIntent.ReceiptPurchaseId ~= tostring(receiptInfo.PurchaseId) then
-		return Enum.ProductPurchaseDecision.NotProcessedYet
-	end
 
-	local recipientId = intent.RecipientUserId
 	local gift = {
-		PurchaseId = tostring(receiptInfo.PurchaseId),
-		AnimalId = product.AnimalId,
-		BuyerUserId = buyerId,
-		RecipientUserId = recipientId,
-		CreatedAt = os.time(),
+		PurchaseId = purchaseId,
+		AnimalId = receipt.AnimalId,
+		BuyerUserId = receipt.BuyerUserId,
+		RecipientUserId = receipt.RecipientUserId,
+		CreatedAt = receipt.CreatedAt or os.time(),
 	}
 	local saved, err = pcall(function()
-		inboxStore:UpdateAsync(inboxKey(recipientId), function(old)
+		inboxStore:UpdateAsync(inboxKey(receipt.RecipientUserId), function(old)
 			local nextInbox = if type(old) == "table" then old else {}
 			for _, existing in ipairs(nextInbox) do
-				if type(existing) == "table" and existing.PurchaseId == gift.PurchaseId then
+				if type(existing) == "table" and existing.PurchaseId == purchaseId then
 					return nextInbox
 				end
 			end
@@ -192,7 +230,7 @@ local function processReceipt(receiptInfo)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 
-	local recipient = validRecipient(recipientId)
+	local recipient = validRecipient(receipt.RecipientUserId)
 	if recipient then task.spawn(deliverInbox, recipient) end
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
