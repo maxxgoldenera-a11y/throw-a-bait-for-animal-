@@ -146,6 +146,24 @@ local function processReceipt(receiptInfo)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 
+	local receiptIntentOk, receiptIntent = pcall(function()
+		return intentStore:UpdateAsync(intentKey(buyerId), function(old)
+			if type(old) ~= "table" or old.ProductId ~= receiptInfo.ProductId
+				or old.RecipientUserId ~= intent.RecipientUserId then
+				return old
+			end
+			if old.ReceiptPurchaseId and old.ReceiptPurchaseId ~= tostring(receiptInfo.PurchaseId) then
+				return old
+			end
+			old.ReceiptPurchaseId = tostring(receiptInfo.PurchaseId)
+			return old
+		end)
+	end)
+	if not receiptIntentOk or type(receiptIntent) ~= "table"
+		or receiptIntent.ReceiptPurchaseId ~= tostring(receiptInfo.PurchaseId) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+
 	local recipientId = intent.RecipientUserId
 	local gift = {
 		PurchaseId = tostring(receiptInfo.PurchaseId),
@@ -170,17 +188,6 @@ local function processReceipt(receiptInfo)
 		warn("[LimitedPurchase] Could not persist gift inbox:", err)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-
-	-- Clear only the matching intent after the durable inbox write succeeded.
-	pcall(function()
-		intentStore:UpdateAsync(intentKey(buyerId), function(old)
-			if type(old) == "table" and old.ProductId == receiptInfo.ProductId
-				and old.RecipientUserId == recipientId then
-				return nil
-			end
-			return old
-		end)
-	end)
 
 	local recipient = validRecipient(recipientId)
 	if recipient then task.spawn(deliverInbox, recipient) end
@@ -220,7 +227,8 @@ function Service.Start()
 		local key = intentKey(player.UserId)
 		local stored, result = pcall(function()
 			return intentStore:UpdateAsync(key, function(old)
-				if type(old) == "table" then return old end
+				-- A completed receipt can be replaced by the buyer's next transaction.
+				if type(old) == "table" and old.ReceiptPurchaseId == nil then return old end
 				return {
 					ProductId = product.ProductId,
 					AnimalId = product.AnimalId,
@@ -246,6 +254,19 @@ function Service.Start()
 			notify(player, "Prompt pembelian gagal dibuka. Silakan coba lagi.")
 		end
 		requestBusy[player] = nil
+	end)
+
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, productId, wasPurchased)
+		if wasPurchased then return end
+		-- A cancelled prompt may release its unreceipted intent; completed receipts remain durable.
+		pcall(function()
+			intentStore:UpdateAsync(intentKey(userId), function(old)
+				if type(old) == "table" and old.ProductId == productId and old.ReceiptPurchaseId == nil then
+					return nil
+				end
+				return old
+			end)
+		end)
 	end)
 
 	Players.PlayerAdded:Connect(function(player)
