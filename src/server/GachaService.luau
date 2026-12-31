@@ -102,7 +102,8 @@ local function handleRequest(player: Player, rawAmount: any)
 			local animal = rollReward(pool, weights)
 			local entry = {
 				AnimalId = animal.Id,
-				Variant = "Normal",
+				Mutation = "Normal",
+				Size = "Normal",
 				ValuePerSecond = animal.ValuePerSecond,
 				CaughtAt = os.time(),
 				Source = "LimitedEgg",
