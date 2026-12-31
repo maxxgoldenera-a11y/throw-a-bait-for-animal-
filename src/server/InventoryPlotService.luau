@@ -67,6 +67,14 @@ local function sendInventory(player: Player)
 end
 
 function Service.Start()
+	-- Collection UI requests a fresh server-authoritative snapshot when opened.
+	Remotes.Get("RequestCollectionData").OnServerEvent:Connect(function(player)
+		local data = DataService.Get(player)
+		if not data then return end
+		Remotes.Get("CollectionUpdate"):FireClient(player, data.Collection)
+		Remotes.Get("IndexUpdate"):FireClient(player, data.Index)
+	end)
+
 	Remotes.Get("RequestPickupAnimal").OnServerEvent:Connect(function(player, rawIndex)
 		local data = DataService.Get(player)
 		if not data or busy[player] then return end
