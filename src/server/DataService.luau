@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local GameData = require(Shared:WaitForChild("GameData"))
 
 local DataService = {}
 local store = DataStoreService:GetDataStore(Config.DataStore.Name)
@@ -84,6 +85,34 @@ local function reconcile(raw: any): (PlayerData, boolean)
 
 	if type(result.OwnedRods) ~= "table" then result.OwnedRods = makeDefaultData().OwnedRods end
 	if type(result.OwnedBaits) ~= "table" then result.OwnedBaits = makeDefaultData().OwnedBaits end
+
+	-- Keep only known Rod/Bait ownership flags and repair invalid equipped IDs.
+	local function reconcileEquipmentOwnership(owned: {[string]: any}, items: {any}, defaultId: string): {[string]: boolean}
+		local validIds: {[string]: boolean} = {}
+		for _, item in ipairs(items) do
+			validIds[item.Id] = true
+		end
+		local clean: {[string]: boolean} = {}
+		for id, isOwned in pairs(owned) do
+			if type(id) == "string" and validIds[id] and isOwned == true then
+				clean[id] = true
+			end
+		end
+		if not clean[defaultId] then clean[defaultId] = true end
+		return clean
+	end
+
+	result.OwnedRods = reconcileEquipmentOwnership(result.OwnedRods, GameData.Rods, Config.Player.StartingRod)
+	result.OwnedBaits = reconcileEquipmentOwnership(result.OwnedBaits, GameData.Baits, Config.Player.StartingBait)
+	if type(result.Rod) ~= "string" or not GameData.GetRod(result.Rod) or result.OwnedRods[result.Rod] ~= true then
+		result.Rod = Config.Player.StartingRod
+		needsMigration = true
+	end
+	if type(result.Bait) ~= "string" or not GameData.GetBait(result.Bait) or result.OwnedBaits[result.Bait] ~= true then
+		result.Bait = Config.Player.StartingBait
+		needsMigration = true
+	end
+
 	if type(result.OwnedAuras) ~= "table" then result.OwnedAuras = makeDefaultData().OwnedAuras end
 	if type(result.OwnedTrainingBars) ~= "table" then result.OwnedTrainingBars = makeDefaultData().OwnedTrainingBars end
 	if type(result.Inventory) ~= "table" then result.Inventory = {} end
