@@ -13,6 +13,7 @@ local PurchaseConfig = require(shared:WaitForChild("LimitedPurchaseConfig"))
 local requestPurchase = remotesFolder:WaitForChild("RequestLimitedPurchase") :: RemoteEvent
 local requestRecipients = remotesFolder:WaitForChild("RequestGiftRecipients") :: RemoteEvent
 local purchaseStatus = remotesFolder:WaitForChild("LimitedPurchaseStatus") :: RemoteEvent
+local notifyRemote = remotesFolder:WaitForChild("Notify") :: RemoteEvent
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "LimitedEggUI"
@@ -374,6 +375,12 @@ purchaseStatus.OnClientEvent:Connect(function(payload)
 		showRecipients(payload.Recipients)
 	elseif payload.Type == "Error" and type(payload.Message) == "string" then
 		recipientPanel.Visible = false
+		setStatus(payload.Message)
+	end
+end)
+
+notifyRemote.OnClientEvent:Connect(function(payload)
+	if type(payload) == "table" and type(payload.Message) == "string" and panel.Visible then
 		setStatus(payload.Message)
 	end
 end)
