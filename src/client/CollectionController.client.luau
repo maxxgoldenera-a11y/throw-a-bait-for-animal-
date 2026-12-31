@@ -157,6 +157,32 @@ local function ownedCounts(): {[string]: number}
 	return counts
 end
 
+local function ownedTraits(animalId: string): string
+	local mutations: {[string]: number} = {}
+	local sizes: {[string]: number} = {}
+	for _, entry in ipairs(collectionData) do
+		if type(entry) == "table" and entry.AnimalId == animalId then
+			local mutation = if type(entry.Mutation) == "string" then entry.Mutation else "Normal"
+			local size = if type(entry.Size) == "string" then entry.Size else "Normal"
+			mutations[mutation] = (mutations[mutation] or 0) + 1
+			sizes[size] = (sizes[size] or 0) + 1
+		end
+	end
+
+	local mutationParts = {}
+	for _, name in ipairs({"Void", "Rainbow", "Emerald", "Diamond", "Gold", "Normal"}) do
+		local count = mutations[name]
+		if count then table.insert(mutationParts, name .. " x" .. tostring(count)) end
+	end
+	local sizeParts = {}
+	for _, name in ipairs({"Titanic", "Giant", "Big", "Tiny", "Normal"}) do
+		local count = sizes[name]
+		if count then table.insert(sizeParts, name .. " x" .. tostring(count)) end
+	end
+	if #mutationParts == 0 and #sizeParts == 0 then return "Mutation/Size: —" end
+	return "M: " .. table.concat(mutationParts, ", ") .. "  |  S: " .. table.concat(sizeParts, ", ")
+end
+
 local function clearCards()
 	for _, child in ipairs(list:GetChildren()) do
 		if child:IsA("Frame") then child:Destroy() end
@@ -225,6 +251,20 @@ local function render()
 			detail.TextXAlignment = Enum.TextXAlignment.Left
 			detail.TextTruncate = Enum.TextTruncate.AtEnd
 			detail.Parent = card
+
+			if activeTab == "My Catches" then
+				local traits = Instance.new("TextLabel")
+				traits.BackgroundTransparency = 1
+				traits.Position = UDim2.fromOffset(9, 54)
+				traits.Size = UDim2.new(1, -18, 0, 20)
+				traits.Font = Enum.Font.Gotham
+				traits.Text = ownedTraits(animal.Id)
+				traits.TextColor3 = Color3.fromRGB(205, 210, 220)
+				traits.TextSize = 9
+				traits.TextXAlignment = Enum.TextXAlignment.Left
+				traits.TextTruncate = Enum.TextTruncate.AtEnd
+				traits.Parent = card
+			end
 		end
 	end
 
