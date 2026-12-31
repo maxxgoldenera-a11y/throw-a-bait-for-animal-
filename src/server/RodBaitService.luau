@@ -54,13 +54,19 @@ local function purchase(player: Player, kind: string, id: any)
 		return
 	end
 
+	local purchased = false
 	local ok = DataService.Update(player, function(current)
 		local currentOwned = if kind == "Rod" then current.OwnedRods else current.OwnedBaits
-		if currentOwned[id] == true or current.Cash < price then return end
+		if type(currentOwned) ~= "table" or currentOwned[id] == true or (tonumber(current.Cash) or 0) < price then return end
 		current.Cash -= price
 		currentOwned[id] = true
+		purchased = true
 	end)
-	if ok then send(player, "Pembelian berhasil.") else send(player, "Pembelian gagal.") end
+	if ok and purchased then
+		send(player, "Pembelian berhasil.")
+	else
+		send(player, "Pembelian gagal. Periksa saldo atau status kepemilikan item.")
+	end
 end
 
 local function equip(player: Player, kind: string, id: any)
