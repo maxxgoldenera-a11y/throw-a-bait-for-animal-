@@ -106,6 +106,9 @@ local function deliverInbox(player: Player)
 					Remotes.Get("InventoryUpdate"):FireClient(player, DataService.Get(player).Inventory)
 					Remotes.Get("IndexUpdate"):FireClient(player, DataService.Get(player).Index)
 					notify(player, "Hadiah Limited Exclusive berhasil diterima!")
+				else
+					-- Never discard an inbox item if its animal definition is unavailable.
+					break
 				end
 			end
 
