@@ -94,6 +94,8 @@ local function reconcile(raw: any): (PlayerData, boolean)
 	local function migrateAnimalEntries(entries: {any})
 		for index, entry in ipairs(entries) do
 			if type(entry) == "string" then
+				-- String entries are normalized into schema-v2 records and must be persisted.
+				needsMigration = true
 				local animal = require(Shared:WaitForChild("GameData")).GetAnimal(entry)
 				entries[index] = {
 					AnimalId = entry,
@@ -102,6 +104,11 @@ local function reconcile(raw: any): (PlayerData, boolean)
 					ValuePerSecond = animal and animal.ValuePerSecond or 0,
 				}
 			elseif type(entry) == "table" then
+				-- SchemaVersion alone is not enough: older writers may leave Variant
+				-- behind in a record already marked as schema v2.
+				if entry.Variant ~= nil or entry.Mutation == nil or entry.Size == nil then
+					needsMigration = true
+				end
 				local legacyVariant = tostring(entry.Variant or "")
 				local mutation = tostring(entry.Mutation or "Normal")
 				local size = tostring(entry.Size or "Normal")
