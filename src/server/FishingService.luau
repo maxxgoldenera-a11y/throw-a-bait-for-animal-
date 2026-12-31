@@ -115,7 +115,11 @@ local function handleCast(player: Player, action: any)
 	local biome = GameData.GetBiomeFromDistance(distance)
 	local distanceLuck = GameData.GetLuckFromDistance(distance)
 	local baitCatchBonus = bait and bait.CatchBonus or 0
-	local luck = math.max(1, distanceLuck * (biome.LuckMultiplier or 1) * (1 + equipmentLuck) * (1 + baitCatchBonus))
+	local baseLuck = distanceLuck * (biome.LuckMultiplier or 1) * (1 + equipmentLuck) * (1 + baitCatchBonus)
+	local rodOddsBonus = math.log10(math.max(1, rod and rod.Odds or 1))
+	local baitOddsBonus = math.log10(math.max(1, bait and bait.Odds or 1))
+	local oddsBonus = rodOddsBonus + baitOddsBonus
+	local luck = math.max(1, baseLuck + oddsBonus)
 	local animal = chooseAnimal(biome.Id, luck)
 	if not animal then sendFailure(player, "Belum ada hewan untuk area ini."); return end
 
